@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>La Casa Hype | Sneakers &amp; Streetwear — Tuxtla Gutiérrez</title>
+<meta name="description" content="Sneakers y streetwear en Tuxtla Gutiérrez, Chiapas. Haz tu pedido directo por WhatsApp.">
+<style>
+  :root{
+    --bg: #0a0a0a;
+    --bg-soft: #121212;
+    --card: #161616;
+    --border: #262626;
+    --text: #f2f2f0;
+    --muted: #9a9a95;
+    --accent: #c9ff3d;
+    --accent-ink: #0a0a0a;
+    --radius: 14px;
+    --maxw: 1180px;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Helvetica Neue', Arial, sans-serif;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  img{display:block;max-width:100%;}
+  a{color:inherit;text-decoration:none;}
+  ul{list-style:none;}
+  button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit;}
+  .wrap{max-width:var(--maxw);margin:0 auto;padding:0 24px;}
+
+  /* ---------- Header ---------- */
+  header{
+    position:fixed;top:0;left:0;right:0;z-index:500;
+    background:rgba(10,10,10,.85);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--border);
+  }
+  .nav{
+    max-width:var(--maxw);margin:0 auto;padding:16px 24px;
+    display:flex;align-items:center;justify-content:space-between;
+  }
+  .logo{
+    font-size:19px;font-weight:800;letter-spacing:-0.5px;
+    display:flex;align-items:center;gap:8px;
+  }
+  .logo span{color:var(--accent);}
+  .nav-links{display:flex;gap:32px;font-size:14px;font-weight:600;}
+  .nav-links a{opacity:.8;transition:opacity .2s;}
+  .nav-links a:hover{opacity:1;}
+  .nav-cta{
+    display:flex;align-items:center;gap:10px;
+    background:var(--accent);color:var(--accent-ink);
+    padding:10px 18px;border-radius:999px;
+    font-size:13px;font-weight:700;
+  }
+  .burger{display:none;width:26px;height:20px;position:relative;}
+  .burger span{
+    position:absolute;left:0;right:0;height:2px;background:var(--text);
+    transition:all .25s;
+  }
+  .burger span:nth-child(1){top:0;}
+  .burger span:nth-child(2){top:9px;}
+  .burger span:nth-child(3){top:18px;}
+  .burger.open span:nth-child(1){transform:translateY(9px) rotate(45deg);}
+  .burger.open span:nth-child(2){opacity:0;}
+  .burger.open span:nth-child(3){transform:translateY(-9px) rotate(-45deg);}
+
+  .mobile-menu{
+    display:none;position:fixed;inset:0;top:64px;z-index:400;
+    background:var(--bg);padding:32px 24px;
+  }
+  .mobile-menu.open{display:block;}
+  .mobile-menu a{
+    display:block;padding:18px 0;font-size:22px;font-weight:700;
+    border-bottom:1px solid var(--border);
+  }
+  .mobile-menu .nav-cta{display:inline-flex;margin-top:28px;}
+
+  /* ---------- Hero ---------- */
+  .hero{
+    position:relative;padding:150px 0 90px;
+    background:
+      radial-gradient(ellipse 900px 500px at 15% 0%, rgba(201,255,61,.10), transparent 60%),
+      radial-gradient(ellipse 700px 500px at 100% 20%, rgba(201,255,61,.06), transparent 60%);
+  }
+  .hero-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:60px;align-items:center;}
+  .eyebrow{
+    display:inline-flex;align-items:center;gap:8px;
+    font-size:12px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;
+    color:var(--accent);margin-bottom:22px;
+  }
+  .eyebrow::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--accent);}
+  .hero h1{
+    font-size:clamp(38px, 5.2vw, 68px);
+    font-weight:800;line-height:1.02;letter-spacing:-2px;margin-bottom:22px;
+  }
+  .hero h1 em{font-style:normal;color:var(--accent);}
+  .hero p{font-size:17px;color:var(--muted);max-width:460px;line-height:1.6;margin-bottom:34px;}
+  .hero-actions{display:flex;gap:14px;flex-wrap:wrap;}
+  .btn{
+    display:inline-flex;align-items:center;gap:10px;
+    padding:16px 28px;border-radius:999px;font-weight:700;font-size:15px;
+    transition:transform .2s, box-shadow .2s;
+  }
+  .btn-primary{background:var(--accent);color:var(--accent-ink);}
+  .btn-primary:hover{transform:translateY(-2px);box-shadow:0 10px 30px rgba(201,255,61,.25);}
+  .btn-ghost{background:transparent;color:var(--text);border:1px solid var(--border);}
+  .btn-ghost:hover{border-color:#444;transform:translateY(-2px);}
+  .hero-stats{display:flex;gap:34px;margin-top:48px;}
+  .hero-stats div b{display:block;font-size:26px;font-weight:800;}
+  .hero-stats div span{font-size:12px;color:var(--muted);}
+
+  .hero-visual{
+    position:relative;aspect-ratio:1/1;border-radius:28px;
+    background:linear-gradient(155deg,#1b1b1b,#0d0d0d);
+    border:1px solid var(--border);
+    display:flex;align-items:center;justify-content:center;
+    overflow:hidden;
+  }
+  .hero-visual::before{
+    content:'';position:absolute;inset:0;
+    background:radial-gradient(circle at 30% 20%, rgba(201,255,61,.18), transparent 55%);
+  }
+  .hero-shoe{font-size:160px;position:relative;filter:drop-shadow(0 30px 40px rgba(0,0,0,.6));}
+  .hero-badge{
+    position:absolute;bottom:22px;left:22px;right:22px;
+    background:rgba(10,10,10,.75);backdrop-filter:blur(8px);
+    border:1px solid var(--border);border-radius:14px;
+    padding:14px 16px;display:flex;align-items:center;gap:12px;
+  }
+  .hero-badge .dot{width:10px;height:10px;border-radius:50%;background:var(--accent);flex-shrink:0;}
+  .hero-badge span{font-size:13px;color:var(--muted);}
+  .hero-badge b{font-size:13px;}
+
+  /* ---------- Marquee ---------- */
+  .marquee{
+    border-top:1px solid var(--border);border-bottom:1px solid var(--border);
+    padding:18px 0;overflow:hidden;white-space:nowrap;background:var(--bg-soft);
+  }
+  .marquee-track{display:inline-flex;gap:50px;animation:scroll 22s linear infinite;}
+  .marquee-track span{font-size:14px;font-weight:700;letter-spacing:1px;color:var(--muted);text-transform:uppercase;}
+  .marquee-track span b{color:var(--text);}
+  @keyframes scroll{from{transform:translateX(0);}to{transform:translateX(-50%);}}
+
+  /* ---------- Section heading ---------- */
+  .section{padding:90px 0;}
+  .section-head{
+    display:flex;justify-content:space-between;align-items:flex-end;
+    margin-bottom:44px;gap:20px;flex-wrap:wrap;
+  }
+  .section-head h2{font-size:clamp(28px,4vw,42px);font-weight:800;letter-spacing:-1px;}
+  .section-head p{color:var(--muted);font-size:15px;max-width:360px;}
+  .tag{
+    font-size:12px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;
+    color:var(--accent);margin-bottom:10px;display:block;
+  }
+
+  /* ---------- Filters ---------- */
+  .filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:38px;}
+  .filter-btn{
+    padding:10px 20px;border-radius:999px;border:1px solid var(--border);
+    font-size:13px;font-weight:600;color:var(--muted);transition:all .2s;
+  }
+  .filter-btn.active, .filter-btn:hover{
+    background:var(--text);color:var(--bg);border-color:var(--text);
+  }
+
+  /* ---------- Products ---------- */
+  .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;}
+  .card{
+    background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
+    overflow:hidden;transition:transform .25s, border-color .25s;cursor:pointer;
+  }
+  .card:hover{transform:translateY(-6px);border-color:#3a3a3a;}
+  .card-media{
+    aspect-ratio:1/1;position:relative;display:flex;align-items:center;justify-content:center;
+    font-size:72px;overflow:hidden;
+  }
+  .card-media .badge{
+    position:absolute;top:12px;left:12px;background:var(--accent);color:var(--accent-ink);
+    font-size:10px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;
+    padding:5px 10px;border-radius:999px;
+  }
+  .card-media .cat{
+    position:absolute;top:12px;right:12px;background:rgba(0,0,0,.5);
+    font-size:10px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;
+    padding:5px 10px;border-radius:999px;color:var(--muted);
+  }
+  .card-body{padding:16px 18px 20px;}
+  .card-body .brand{font-size:11px;color:var(--muted);font-weight:700;letter-spacing:.5px;text-transform:uppercase;margin-bottom:4px;}
+  .card-body h3{font-size:15px;font-weight:700;margin-bottom:10px;line-height:1.3;min-height:38px;}
+  .card-foot{display:flex;align-items:center;justify-content:space-between;}
+  .price{font-size:17px;font-weight:800;}
+  .price span{font-size:11px;color:var(--muted);font-weight:500;}
+  .mini-btn{
+    width:38px;height:38px;border-radius:50%;background:var(--bg-soft);
+    border:1px solid var(--border);display:flex;align-items:center;justify-content:center;
+    font-size:16px;transition:all .2s;
+  }
+  .card:hover .mini-btn{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);}
+
+  .load-more{display:flex;justify-content:center;margin-top:44px;}
+
+  /* ---------- How it works ---------- */
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;}
+  .step{
+    background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
+    padding:32px 26px;position:relative;
+  }
+  .step b.num{
+    font-size:46px;font-weight:800;color:var(--accent);opacity:.9;display:block;margin-bottom:18px;
+  }
+  .step h3{font-size:19px;font-weight:700;margin-bottom:10px;}
+  .step p{color:var(--muted);font-size:14px;line-height:1.6;}
+
+  /* ---------- Why us ---------- */
+  .why{
+    display:grid;grid-template-columns:repeat(4,1fr);gap:20px;
+  }
+  .why-item{padding:26px 6px;}
+  .why-item .ic{font-size:30px;margin-bottom:14px;}
+  .why-item h4{font-size:16px;font-weight:700;margin-bottom:8px;}
+  .why-item p{font-size:13px;color:var(--muted);line-height:1.6;}
+
+  /* ---------- Locations ---------- */
+  .loc-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:22px;}
+  .loc-card{
+    background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
+    padding:30px;
+  }
+  .loc-card .ic{
+    width:48px;height:48px;border-radius:12px;background:rgba(201,255,61,.12);
+    display:flex;align-items:center;justify-content:center;font-size:22px;margin-bottom:18px;
+  }
+  .loc-card h4{font-size:18px;font-weight:700;margin-bottom:8px;}
+  .loc-card p{color:var(--muted);font-size:14px;line-height:1.6;margin-bottom:16px;}
+  .loc-card a.maps{font-size:13px;font-weight:700;color:var(--accent);}
+
+  /* ---------- CTA banner ---------- */
+  .cta-banner{
+    background:linear-gradient(135deg, #1a1f0c, #0a0a0a);
+    border:1px solid var(--border);border-radius:28px;
+    padding:60px 50px;display:flex;align-items:center;justify-content:space-between;gap:30px;flex-wrap:wrap;
+    position:relative;overflow:hidden;
+  }
+  .cta-banner::before{
+    content:'';position:absolute;top:-80px;right:-80px;width:280px;height:280px;border-radius:50%;
+    background:radial-gradient(circle, rgba(201,255,61,.18), transparent 70%);
+  }
+  .cta-banner h2{font-size:clamp(26px,3.4vw,38px);font-weight:800;letter-spacing:-1px;max-width:480px;position:relative;}
+  .cta-banner p{color:var(--muted);margin-top:10px;max-width:420px;position:relative;}
+
+  /* ---------- Footer ---------- */
+  footer{border-top:1px solid var(--border);padding:60px 0 30px;background:var(--bg-soft);}
+  .foot-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:40px;margin-bottom:50px;}
+  .foot-brand .logo{margin-bottom:14px;}
+  .foot-brand p{color:var(--muted);font-size:14px;line-height:1.6;max-width:280px;}
+  .foot-col h5{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:1px;margin-bottom:18px;color:var(--muted);}
+  .foot-col a{display:block;font-size:14px;margin-bottom:12px;color:var(--text);opacity:.85;}
+  .foot-col a:hover{opacity:1;color:var(--accent);}
+  .foot-social{display:flex;gap:10px;margin-top:16px;}
+  .foot-social a{
+    width:38px;height:38px;border-radius:50%;border:1px solid var(--border);
+    display:flex;align-items:center;justify-content:center;font-size:16px;
+  }
+  .foot-bottom{
+    border-top:1px solid var(--border);padding-top:24px;
+    display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;
+    font-size:13px;color:var(--muted);
+  }
+
+  /* ---------- WhatsApp float ---------- */
+  .wa-float{
+    position:fixed;bottom:24px;right:24px;z-index:600;
+    width:60px;height:60px;border-radius:50%;background:#25D366;
+    display:flex;align-items:center;justify-content:center;font-size:28px;
+    box-shadow:0 10px 30px rgba(37,211,102,.4);
+    animation:pulse 2.4s ease-in-out infinite;
+  }
+  @keyframes pulse{
+    0%,100%{box-shadow:0 10px 30px rgba(37,211,102,.4);}
+    50%{box-shadow:0 10px 30px rgba(37,211,102,.7), 0 0 0 10px rgba(37,211,102,.08);}
+  }
+
+  /* ---------- Modal ---------- */
+  .overlay{
+    position:fixed;inset:0;z-index:900;background:rgba(0,0,0,.7);
+    display:none;align-items:flex-end;justify-content:center;
+    backdrop-filter:blur(4px);
+  }
+  .overlay.open{display:flex;}
+  .modal{
+    background:var(--card);border:1px solid var(--border);
+    width:100%;max-width:540px;max-height:92vh;overflow-y:auto;
+    border-radius:22px 22px 0 0;padding:28px 26px 32px;
+    animation:slideUp .3s ease;
+  }
+  @media(min-width:640px){
+    .overlay{align-items:center;}
+    .modal{border-radius:22px;}
+  }
+  @keyframes slideUp{from{transform:translateY(40px);opacity:0;}to{transform:translateY(0);opacity:1;}}
+  .modal-close{
+    float:right;width:34px;height:34px;border-radius:50%;background:var(--bg-soft);
+    display:flex;align-items:center;justify-content:center;font-size:18px;color:var(--muted);
+  }
+  .modal-media{
+    aspect-ratio:16/11;border-radius:16px;margin-top:10px;margin-bottom:22px;
+    display:flex;align-items:center;justify-content:center;font-size:90px;
+  }
+  .modal .brand{font-size:12px;color:var(--accent);font-weight:700;text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;}
+  .modal h3{font-size:24px;font-weight:800;margin-bottom:10px;letter-spacing:-.5px;}
+  .modal .price{font-size:22px;margin-bottom:18px;}
+  .modal .desc{color:var(--muted);font-size:14px;line-height:1.7;margin-bottom:24px;}
+  .field-label{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:12px;}
+  .sizes{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:26px;}
+  .size-btn{
+    width:52px;height:44px;border-radius:10px;border:1px solid var(--border);
+    font-size:13px;font-weight:700;transition:all .2s;
+  }
+  .size-btn.active, .size-btn:hover{background:var(--text);color:var(--bg);border-color:var(--text);}
+  .qty-row{display:flex;align-items:center;gap:16px;margin-bottom:26px;}
+  .qty-btn{
+    width:38px;height:38px;border-radius:10px;border:1px solid var(--border);font-size:18px;font-weight:700;
+  }
+  .qty-row b{font-size:18px;min-width:20px;text-align:center;}
+  .modal-order{
+    width:100%;background:#25D366;color:#fff;padding:17px;border-radius:14px;
+    font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:10px;
+  }
+
+  /* ---------- Responsive ---------- */
+  @media(max-width:1020px){
+    .grid{grid-template-columns:repeat(3,1fr);}
+    .why{grid-template-columns:repeat(2,1fr);}
+    .foot-grid{grid-template-columns:1fr 1fr;}
+  }
+  @media(max-width:860px){
+    .nav-links{display:none;}
+    .nav-cta{display:none;}
+    .burger{display:block;}
+    .hero-grid{grid-template-columns:1fr;}
+    .hero-visual{max-width:360px;margin:0 auto;aspect-ratio:1/1;}
+    .hero-stats{justify-content:space-between;}
+    .steps{grid-template-columns:1fr;}
+    .loc-grid{grid-template-columns:1fr;}
+    .cta-banner{flex-direction:column;text-align:left;padding:40px 28px;}
+  }
+  @media(max-width:620px){
+    .grid{grid-template-columns:repeat(2,1fr);gap:14px;}
+    .section{padding:60px 0;}
+    .why{grid-template-columns:1fr 1fr;}
+    .foot-grid{grid-template-columns:1fr;gap:30px;}
+    .card-media{font-size:54px;}
+    .hero{padding:120px 0 60px;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="nav">
+    <div class="logo">LA CASA <span>HYPE</span></div>
+    <nav class="nav-links">
+      <a href="#catalogo">Catálogo</a>
+      <a href="#como-funciona">Cómo pedir</a>
+      <a href="#ubicaciones">Ubicaciones</a>
+      <a href="#contacto">Contacto</a>
+    </nav>
+    <a class="nav-cta" id="navWa" href="#" target="_blank" rel="noopener">
+      💬 Pedir por WhatsApp
+    </a>
+    <button class="burger" id="burgerBtn" aria-label="Menú"><span></span><span></span><span></span></button>
+  </div>
+  <div class="mobile-menu" id="mobileMenu">
+    <a href="#catalogo">Catálogo</a>
+    <a href="#como-funciona">Cómo pedir</a>
+    <a href="#ubicaciones">Ubicaciones</a>
+    <a href="#contacto">Contacto</a>
+    <a class="nav-cta" id="navWaMobile" href="#" target="_blank" rel="noopener">💬 Pedir por WhatsApp</a>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <span class="eyebrow">Tuxtla Gutiérrez, Chiapas</span>
+      <h1>Sneakers y streetwear <em>que sí pegan</em>.</h1>
+      <p>Catálogo actualizado cada semana. Elige tu talla, confirma por WhatsApp y recógelo o te lo enviamos. Sin vueltas, sin letras chiquitas.</p>
+      <div class="hero-actions">
+        <a href="#catalogo" class="btn btn-primary">Ver catálogo</a>
+        <a href="#ubicaciones" class="btn btn-ghost">Ver ubicaciones</a>
+      </div>
+      <div class="hero-stats">
+        <div><b>12.9K</b><span>Seguidores IG</span></div>
+        <div><b>900+</b><span>Piezas publicadas</span></div>
+        <div><b>2</b><span>Tiendas en Tuxtla</span></div>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="hero-shoe">👟</div>
+      <div class="hero-badge">
+        <div class="dot"></div>
+        <span>Disponible ahora · <b>New Balance 9060</b></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="marquee">
+  <div class="marquee-track">
+    <span>🔥 <b>Nike</b></span><span><b>New Balance</b></span><span><b>On Cloud</b></span><span><b>Adidas</b></span>
+    <span>🔥 <b>Jordan</b></span><span><b>Lacoste</b></span><span><b>Boss</b></span><span><b>Streetwear Chiapas</b></span>
+    <span>🔥 <b>Nike</b></span><span><b>New Balance</b></span><span><b>On Cloud</b></span><span><b>Adidas</b></span>
+    <span>🔥 <b>Jordan</b></span><span><b>Lacoste</b></span><span><b>Boss</b></span><span><b>Streetwear Chiapas</b></span>
+  </div>
+</div>
+
+<section class="section" id="catalogo">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <span class="tag">Catálogo</span>
+        <h2>Lo que hay disponible hoy</h2>
+      </div>
+      <p>Toca cualquier producto para elegir talla y mandar tu pedido directo por WhatsApp.</p>
+    </div>
+
+    <div class="filters" id="filters">
+      <button class="filter-btn active" data-filter="todo">Todo</button>
+      <button class="filter-btn" data-filter="tenis">Tenis</button>
+      <button class="filter-btn" data-filter="polos">Polos</button>
+      <button class="filter-btn" data-filter="shorts">Shorts</button>
+      <button class="filter-btn" data-filter="gorras">Gorras</button>
+    </div>
+
+    <div class="grid" id="productGrid"></div>
+  </div>
+</section>
+
+<section class="section" id="como-funciona" style="background:var(--bg-soft);">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <span class="tag">Proceso</span>
+        <h2>Cómo hacer tu pedido</h2>
+      </div>
+      <p>Tres pasos. Sin registro, sin tarjeta, sin complicaciones.</p>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <b class="num">01</b>
+        <h3>Elige tu producto</h3>
+        <p>Explora el catálogo y selecciona el par o la prenda que quieres, con tu talla ideal.</p>
+      </div>
+      <div class="step">
+        <b class="num">02</b>
+        <h3>Confirma por WhatsApp</h3>
+        <p>Al dar clic se abre WhatsApp con el producto, talla y precio ya escritos. Solo envía.</p>
+      </div>
+      <div class="step">
+        <b class="num">03</b>
+        <h3>Recoge o recibe en casa</h3>
+        <p>Coordinamos pago, entrega o envío directo contigo por chat.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <span class="tag">Por qué nosotros</span>
+        <h2>La casa del streetwear en Tuxtla</h2>
+      </div>
+    </div>
+    <div class="why">
+      <div class="why-item">
+        <div class="ic">✅</div>
+        <h4>Stock real</h4>
+        <p>Lo que ves en el catálogo es lo que hay disponible en tienda.</p>
+      </div>
+      <div class="why-item">
+        <div class="ic">📍</div>
+        <h4>2 ubicaciones</h4>
+        <p>Marimba y Centro, para que recojas donde te quede más cerca.</p>
+      </div>
+      <div class="why-item">
+        <div class="ic">🚚</div>
+        <h4>Envíos locales</h4>
+        <p>Coordinamos entrega a domicilio dentro de Tuxtla y alrededores.</p>
+      </div>
+      <div class="why-item">
+        <div class="ic">💬</div>
+        <h4>Atención directa</h4>
+        <p>Hablas con una persona real por WhatsApp, no con un bot.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="ubicaciones" style="background:var(--bg-soft);">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <span class="tag">Visítanos</span>
+        <h2>Nuestras tiendas</h2>
+      </div>
+    </div>
+    <div class="loc-grid">
+      <div class="loc-card">
+        <div class="ic">📍</div>
+        <h4>Sucursal Marimba</h4>
+        <p>9na poniente entre 1ra y 2da norte, Tuxtla Gutiérrez, Chiapas.</p>
+        <a class="maps" href="#">Cómo llegar →</a>
+      </div>
+      <div class="loc-card">
+        <div class="ic">📍</div>
+        <h4>Sucursal Centro</h4>
+        <p>1ra sur entre 5ta y 6ta poniente #230, Tuxtla Gutiérrez, Chiapas.</p>
+        <a class="maps" href="#">Cómo llegar →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="contacto">
+  <div class="wrap">
+    <div class="cta-banner">
+      <div>
+        <h2>¿Buscas algo que no está en el catálogo?</h2>
+        <p>Escríbenos directo por WhatsApp y te decimos si lo tenemos en stock o lo conseguimos para ti.</p>
+      </div>
+      <a href="#" id="ctaWa" target="_blank" rel="noopener" class="btn btn-primary">💬 Escribir por WhatsApp</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <div class="logo">LA CASA <span>HYPE</span></div>
+        <p>Sneakers y streetwear en Tuxtla Gutiérrez, Chiapas. Pedidos directos por WhatsApp.</p>
+        <div class="foot-social">
+          <a href="https://instagram.com/la_casahype_" target="_blank" rel="noopener">📷</a>
+          <a href="#" target="_blank" rel="noopener">🎵</a>
+          <a id="footWa" href="#" target="_blank" rel="noopener">💬</a>
+        </div>
+      </div>
+      <div class="foot-col">
+        <h5>Catálogo</h5>
+        <a href="#catalogo">Tenis</a>
+        <a href="#catalogo">Polos</a>
+        <a href="#catalogo">Shorts</a>
+        <a href="#catalogo">Gorras</a>
+      </div>
+      <div class="foot-col">
+        <h5>Tiendas</h5>
+        <a href="#ubicaciones">Sucursal Marimba</a>
+        <a href="#ubicaciones">Sucursal Centro</a>
+      </div>
+      <div class="foot-col">
+        <h5>Contacto</h5>
+        <a href="tel:+529614071529">961 407 1529</a>
+        <a href="https://instagram.com/la_casahype_" target="_blank" rel="noopener">@la_casahype_</a>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 La Casa Hype. Todos los derechos reservados.</span>
+      <span>Tuxtla Gutiérrez, Chiapas 🇲🇽</span>
+    </div>
+  </div>
+</footer>
+
+<a class="wa-float" id="floatWa" href="#" target="_blank" rel="noopener" aria-label="WhatsApp">💬</a>
+
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <button class="modal-close" id="modalClose">✕</button>
+    <div style="clear:both;"></div>
+    <div class="modal-media" id="modalMedia"></div>
+    <span class="brand" id="modalBrand"></span>
+    <h3 id="modalName"></h3>
+    <div class="price" id="modalPrice"></div>
+    <p class="desc" id="modalDesc"></p>
+    <div id="modalSizesWrap">
+      <div class="field-label">Selecciona tu talla</div>
+      <div class="sizes" id="modalSizes"></div>
+    </div>
+    <div class="field-label">Cantidad</div>
+    <div class="qty-row">
+      <button class="qty-btn" id="qtyMinus">−</button>
+      <b id="qtyVal">1</b>
+      <button class="qty-btn" id="qtyPlus">+</button>
+    </div>
+    <a href="#" target="_blank" rel="noopener" class="modal-order" id="modalOrder">💬 Pedir por WhatsApp</a>
+  </div>
+</div>
+
+<script>
+  const WHATSAPP_NUMBER = "529614071529";
+
+  const PRODUCTS = [
+    { id:1, name:"Nike Air Force 1", brand:"Nike", cat:"tenis", price:1450, icon:"👟", badge:"Top venta", sizes:["24","25","26","27","28"], desc:"Clásico atemporal. Piel blanca, suela icónica y comodidad para uso diario." },
+    { id:2, name:"On Cloudmonster", brand:"On", cat:"tenis", price:2890, icon:"👟", badge:"Nuevo", sizes:["24.5","25.5","26.5","27.5"], desc:"Amortiguación suiza de alto rendimiento, ideal para correr y uso casual." },
+    { id:3, name:"New Balance 9060", brand:"New Balance", cat:"tenis", price:2390, icon:"👟", badge:null, sizes:["24","25","26","27","28"], desc:"Estética retro-futurista con la comodidad New Balance de siempre." },
+    { id:4, name:"Adidas Samba OG", brand:"Adidas", cat:"tenis", price:1690, icon:"👟", badge:"Top venta", sizes:["24","25","26","27"], desc:"El clásico de cancha que se volvió básico de calle. Suela gum original." },
+    { id:5, name:"Nike Air Huarache", brand:"Nike", cat:"tenis", price:1590, icon:"👟", badge:null, sizes:["25","26","27","28"], desc:"Diseño neopreno ajustado al tobillo, estilo urbano noventero." },
+    { id:6, name:"New Balance 530", brand:"New Balance", cat:"tenis", price:1790, icon:"👟", badge:null, sizes:["24","25","26","27","28"], desc:"Silueta deportiva Y2K, combina con cualquier outfit casual." },
+    { id:7, name:"Polo Lacoste Classic", brand:"Lacoste", cat:"polos", price:590, icon:"👕", badge:null, sizes:["CH","M","G","XG"], desc:"Polo piqué 100% algodón, corte clásico con cuello contraste." },
+    { id:8, name:"Polo Boss Tech", brand:"Boss", cat:"polos", price:690, icon:"👕", badge:"Top venta", sizes:["CH","M","G","XG"], desc:"Tela técnica premium con logo bordado discreto." },
+    { id:9, name:"Jersey Chiapas Edition", brand:"La Casa Hype", cat:"polos", price:550, icon:"🏀", badge:"Exclusivo", sizes:["CH","M","G","XG"], desc:"Diseño exclusivo inspirado en la cultura chiapaneca." },
+    { id:10, name:"Short Jordan Diamond", brand:"Jordan", cat:"shorts", price:420, icon:"🩳", badge:null, sizes:["CH","M","G","XG"], desc:"Short de basquetbol con bolsas laterales y cintura ajustable." },
+    { id:11, name:"Short Jordan Flight", brand:"Jordan", cat:"shorts", price:450, icon:"🩳", badge:"Nuevo", sizes:["CH","M","G","XG"], desc:"Tela ligera transpirable, ideal para entrenar o uso diario." },
+    { id:12, name:"Short Jordan Classic", brand:"Jordan", cat:"shorts", price:400, icon:"🩳", badge:null, sizes:["CH","M","G","XG"], desc:"Corte holgado clásico con detalles bordados Jumpman." },
+    { id:13, name:"Gorra San Judas", brand:"La Casa Hype", cat:"gorras", price:320, icon:"🧢", badge:"Exclusivo", sizes:["Única"], desc:"Diseño bordado edición limitada, ajuste snapback." },
+    { id:14, name:"Gorra Chiapas Flame", brand:"La Casa Hype", cat:"gorras", price:300, icon:"🧢", badge:null, sizes:["Única"], desc:"Bordado frontal estilo streetwear regional, ajuste snapback." },
+  ];
+
+  function money(n){
+    return n.toLocaleString("es-MX", {style:"currency", currency:"MXN", maximumFractionDigits:0});
+  }
+
+  function waLink(text){
+    return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
+  }
+
+  const genericWaText = "Hola, vengo de la página de La Casa Hype 👋 Me gustaría saber más sobre su catálogo.";
+  document.querySelectorAll("#navWa, #navWaMobile, #ctaWa, #footWa, #floatWa").forEach(el=>{
+    el.href = waLink(genericWaText);
+  });
+
+  const grid = document.getElementById("productGrid");
+  const filters = document.getElementById("filters");
+  let activeFilter = "todo";
+
+  function renderGrid(){
+    const items = activeFilter === "todo" ? PRODUCTS : PRODUCTS.filter(p=>p.cat===activeFilter);
+    grid.innerHTML = items.map(p => `
+      <div class="card" data-id="${p.id}">
+        <div class="card-media">
+          ${p.badge ? `<span class="badge">${p.badge}</span>` : ""}
+          <span class="cat">${p.cat}</span>
+          ${p.icon}
+        </div>
+        <div class="card-body">
+          <div class="brand">${p.brand}</div>
+          <h3>${p.name}</h3>
+          <div class="card-foot">
+            <div class="price">${money(p.price)}</div>
+            <div class="mini-btn">+</div>
+          </div>
+        </div>
+      </div>
+    `).join("");
+
+    grid.querySelectorAll(".card").forEach(card=>{
+      card.addEventListener("click", ()=> openModal(Number(card.dataset.id)));
+    });
+  }
+
+  filters.querySelectorAll(".filter-btn").forEach(btn=>{
+    btn.addEventListener("click", ()=>{
+      filters.querySelectorAll(".filter-btn").forEach(b=>b.classList.remove("active"));
+      btn.classList.add("active");
+      activeFilter = btn.dataset.filter;
+      renderGrid();
+    });
+  });
+
+  renderGrid();
+
+  /* ---------- Modal ---------- */
+  const overlay = document.getElementById("overlay");
+  const modalMedia = document.getElementById("modalMedia");
+  const modalBrand = document.getElementById("modalBrand");
+  const modalName = document.getElementById("modalName");
+  const modalPrice = document.getElementById("modalPrice");
+  const modalDesc = document.getElementById("modalDesc");
+  const modalSizes = document.getElementById("modalSizes");
+  const modalOrder = document.getElementById("modalOrder");
+  const qtyVal = document.getElementById("qtyVal");
+
+  let currentProduct = null;
+  let currentSize = null;
+  let currentQty = 1;
+
+  function openModal(id){
+    currentProduct = PRODUCTS.find(p=>p.id===id);
+    currentQty = 1;
+    qtyVal.textContent = "1";
+
+    modalMedia.textContent = currentProduct.icon;
+    modalBrand.textContent = currentProduct.brand;
+    modalName.textContent = currentProduct.name;
+    modalPrice.textContent = money(currentProduct.price);
+    modalDesc.textContent = currentProduct.desc;
+
+    modalSizes.innerHTML = currentProduct.sizes.map((s,i)=>
+      `<button class="size-btn${i===0 ? ' active':''}" data-size="${s}">${s}</button>`
+    ).join("");
+    currentSize = currentProduct.sizes[0];
+
+    modalSizes.querySelectorAll(".size-btn").forEach(btn=>{
+      btn.addEventListener("click", ()=>{
+        modalSizes.querySelectorAll(".size-btn").forEach(b=>b.classList.remove("active"));
+        btn.classList.add("active");
+        currentSize = btn.dataset.size;
+        updateOrderLink();
+      });
+    });
+
+    updateOrderLink();
+    overlay.classList.add("open");
+    document.body.style.overflow = "hidden";
+  }
+
+  function closeModal(){
+    overlay.classList.remove("open");
+    document.body.style.overflow = "";
+  }
+
+  document.getElementById("modalClose").addEventListener("click", closeModal);
+  overlay.addEventListener("click", e=>{ if(e.target === overlay) closeModal(); });
+
+  document.getElementById("qtyMinus").addEventListener("click", ()=>{
+    if(currentQty > 1){ currentQty--; qtyVal.textContent = currentQty; updateOrderLink(); }
+  });
+  document.getElementById("qtyPlus").addEventListener("click", ()=>{
+    currentQty++; qtyVal.textContent = currentQty; updateOrderLink();
+  });
+
+  function updateOrderLink(){
+    if(!currentProduct) return;
+    const total = currentProduct.price * currentQty;
+    const msg = `Hola 👋, quiero pedir:\n\n` +
+      `*${currentProduct.name}* (${currentProduct.brand})\n` +
+      `Talla: ${currentSize}\n` +
+      `Cantidad: ${currentQty}\n` +
+      `Total: ${money(total)}\n\n` +
+      `¿Está disponible?`;
+    modalOrder.href = waLink(msg);
+  }
+
+  /* ---------- Mobile menu ---------- */
+  const burgerBtn = document.getElementById("burgerBtn");
+  const mobileMenu = document.getElementById("mobileMenu");
+  burgerBtn.addEventListener("click", ()=>{
+    burgerBtn.classList.toggle("open");
+    mobileMenu.classList.toggle("open");
+  });
+  mobileMenu.querySelectorAll("a").forEach(a=>{
+    a.addEventListener("click", ()=>{
+      burgerBtn.classList.remove("open");
+      mobileMenu.classList.remove("open");
+    });
+  });
+
+  document.addEventListener("keydown", e=>{
+    if(e.key === "Escape") closeModal();
+  });
+</script>
+</body>
+</html>
