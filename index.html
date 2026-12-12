@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>La Casa Hype | Sneakers &amp; Streetwear — Tuxtla Gutiérrez</title>
 <meta name="description" content="Sneakers y streetwear en Tuxtla Gutiérrez, Chiapas. Haz tu pedido directo por WhatsApp.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
   :root{
     --bg: #0a0a0a;
@@ -24,9 +27,15 @@
   body{
     background:var(--bg);
     color:var(--text);
-    font-family:'Helvetica Neue', Arial, sans-serif;
+    font-family:'Inter', 'Helvetica Neue', Arial, sans-serif;
     -webkit-font-smoothing:antialiased;
     overflow-x:hidden;
+  }
+  .display{
+    font-family:'Anton', 'Helvetica Neue', Arial, sans-serif;
+    font-weight:400;
+    text-transform:uppercase;
+    letter-spacing:.5px;
   }
   img{display:block;max-width:100%;}
   a{color:inherit;text-decoration:none;}
@@ -46,7 +55,8 @@
     display:flex;align-items:center;justify-content:space-between;
   }
   .logo{
-    font-size:19px;font-weight:800;letter-spacing:-0.5px;
+    font-family:'Anton', 'Helvetica Neue', Arial, sans-serif;
+    font-size:21px;font-weight:400;letter-spacing:.5px;text-transform:uppercase;
     display:flex;align-items:center;gap:8px;
   }
   .logo span{color:var(--accent);}
@@ -97,8 +107,9 @@
   }
   .eyebrow::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--accent);}
   .hero h1{
-    font-size:clamp(38px, 5.2vw, 68px);
-    font-weight:800;line-height:1.02;letter-spacing:-2px;margin-bottom:22px;
+    font-family:'Anton', 'Helvetica Neue', Arial, sans-serif;
+    font-size:clamp(40px, 5.6vw, 72px);
+    font-weight:400;line-height:1;letter-spacing:.5px;text-transform:uppercase;margin-bottom:22px;
   }
   .hero h1 em{font-style:normal;color:var(--accent);}
   .hero p{font-size:17px;color:var(--muted);max-width:460px;line-height:1.6;margin-bottom:34px;}
@@ -112,9 +123,6 @@
   .btn-primary:hover{transform:translateY(-2px);box-shadow:0 10px 30px rgba(255,106,26,.3);}
   .btn-ghost{background:transparent;color:var(--text);border:1px solid var(--border);}
   .btn-ghost:hover{border-color:#444;transform:translateY(-2px);}
-  .hero-stats{display:flex;gap:34px;margin-top:48px;}
-  .hero-stats div b{display:block;font-size:26px;font-weight:800;}
-  .hero-stats div span{font-size:12px;color:var(--muted);}
 
   .hero-visual{
     position:relative;aspect-ratio:1/1;border-radius:28px;
@@ -157,7 +165,10 @@
     display:flex;justify-content:space-between;align-items:flex-end;
     margin-bottom:44px;gap:20px;flex-wrap:wrap;
   }
-  .section-head h2{font-size:clamp(28px,4vw,42px);font-weight:800;letter-spacing:-1px;}
+  .section-head h2{
+    font-family:'Anton', 'Helvetica Neue', Arial, sans-serif;
+    font-size:clamp(30px,4.2vw,44px);font-weight:400;letter-spacing:.5px;text-transform:uppercase;
+  }
   .section-head p{color:var(--muted);font-size:15px;max-width:360px;}
   .tag{
     font-size:12px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;
@@ -219,7 +230,8 @@
     padding:32px 26px;position:relative;
   }
   .step b.num{
-    font-size:46px;font-weight:800;color:var(--accent);opacity:.9;display:block;margin-bottom:18px;
+    font-family:'Anton', 'Helvetica Neue', Arial, sans-serif;
+    font-size:48px;font-weight:400;color:var(--accent);opacity:.9;display:block;margin-bottom:18px;
   }
   .step h3{font-size:19px;font-weight:700;margin-bottom:10px;}
   .step p{color:var(--muted);font-size:14px;line-height:1.6;}
@@ -258,7 +270,11 @@
     content:'';position:absolute;top:-80px;right:-80px;width:280px;height:280px;border-radius:50%;
     background:radial-gradient(circle, rgba(255,106,26,.22), transparent 70%);
   }
-  .cta-banner h2{font-size:clamp(26px,3.4vw,38px);font-weight:800;letter-spacing:-1px;max-width:480px;position:relative;}
+  .cta-banner h2{
+    font-family:'Anton', 'Helvetica Neue', Arial, sans-serif;
+    font-size:clamp(28px,3.6vw,40px);font-weight:400;letter-spacing:.5px;text-transform:uppercase;
+    max-width:480px;position:relative;
+  }
   .cta-banner p{color:var(--muted);margin-top:10px;max-width:420px;position:relative;}
 
   /* ---------- Footer ---------- */
@@ -340,7 +356,10 @@
     font-size:20px;color:#fff;
   }
   .modal .brand{font-size:12px;color:var(--accent);font-weight:700;text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;}
-  .modal h3{font-size:24px;font-weight:800;margin-bottom:10px;letter-spacing:-.5px;}
+  .modal h3{
+    font-family:'Anton', 'Helvetica Neue', Arial, sans-serif;
+    font-size:26px;font-weight:400;margin-bottom:10px;letter-spacing:.3px;text-transform:uppercase;
+  }
   .modal .price{font-size:22px;margin-bottom:18px;}
   .modal .desc{color:var(--muted);font-size:14px;line-height:1.7;margin-bottom:24px;}
   .field-label{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:12px;}
@@ -372,7 +391,6 @@
     .burger{display:block;}
     .hero-grid{grid-template-columns:1fr;}
     .hero-visual{max-width:360px;margin:0 auto;aspect-ratio:1/1;}
-    .hero-stats{justify-content:space-between;}
     .steps{grid-template-columns:1fr;}
     .loc-grid{grid-template-columns:1fr;}
     .cta-banner{flex-direction:column;text-align:left;padding:40px 28px;}
@@ -423,11 +441,6 @@
       <div class="hero-actions">
         <a href="#catalogo" class="btn btn-primary">Ver catálogo</a>
         <a href="#ubicaciones" class="btn btn-ghost">Ver ubicaciones</a>
-      </div>
-      <div class="hero-stats">
-        <div><b>12.9K</b><span>Seguidores IG</span></div>
-        <div><b>900+</b><span>Piezas publicadas</span></div>
-        <div><b>2</b><span>Tiendas en Tuxtla</span></div>
       </div>
     </div>
     <div class="hero-visual">
