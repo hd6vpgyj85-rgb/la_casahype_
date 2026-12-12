@@ -896,7 +896,7 @@
     if(!overlay.classList.contains("open") && !howOverlay.classList.contains("open") && !mobileMenu.classList.contains("open")){
       document.body.classList.remove("scroll-locked");
       document.body.style.top = "";
-      window.scrollTo(0, scrollLockY);
+      window.scrollTo({top: scrollLockY, left: 0, behavior: "instant"});
     }
   }
 
