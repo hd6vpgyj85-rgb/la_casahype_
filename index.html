@@ -787,10 +787,12 @@
   </div>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="assets/js/supabase-config.js"></script>
 <script>
   const WHATSAPP_NUMBER = "529614071529";
 
-  const PRODUCTS = [
+  const FALLBACK_PRODUCTS = [
     { id:1, name:"On Cloud Cloudtec Phase", brand:"On", cat:"tenis", price:3290, badge:"Exclusivo", sizes:["25","26","27","28"], desc:"Suela CloudTec en relieve, piel y mesh técnico en negro total. Pieza statement con acabado premium.", img:"assets/products/oncloud-loewe-1.jpg" },
     { id:2, name:"On Cloud Sport White", brand:"On", cat:"tenis", price:2890, badge:"Nuevo", sizes:["24","25","26","27","28"], desc:"Malla técnica blanca con detalles negros, amortiguación CloudTec para uso diario.", img:"assets/products/polo-red-oncloud-set.jpg" },
     { id:3, name:"On Cloud Pulse Grey", brand:"On", cat:"tenis", price:2950, badge:null, sizes:["24","25","26","27","28"], desc:"Colorway gris y blanco, diseño aerodinámico con suela ligera multicapa.", img:"assets/products/navy-set-closeup.jpg" },
@@ -808,6 +810,26 @@
     { id:15, name:"Short Jordan Flame Yellow", brand:"Jordan", cat:"shorts", price:470, badge:"Exclusivo", sizes:["CH","M","G","XG"], desc:"Estampado flame amarillo y naranja, cordón a tono. Pieza llamativa para combinar en total black.", img:"assets/products/short-jordan-flame-yellow.jpg" },
     { id:16, name:"Short Jordan Marble White", brand:"Jordan", cat:"shorts", price:450, badge:null, sizes:["CH","M","G","XG"], desc:"Estampado marmoleado blanco y negro, corte holgado clásico de cancha.", img:"assets/products/short-jordan-marble-white.jpg" },
   ];
+
+  let PRODUCTS = FALLBACK_PRODUCTS;
+
+  const supabaseClient = (window.SUPABASE_URL && window.SUPABASE_ANON_KEY && window.supabase)
+    ? window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY)
+    : null;
+
+  async function loadProducts(){
+    if(!supabaseClient) return;
+    const { data, error } = await supabaseClient
+      .from("products")
+      .select("*")
+      .order("sort_order", { ascending: true });
+    if(error || !data || !data.length) return;
+    PRODUCTS = data.map(p => ({
+      id: p.id, name: p.name, brand: p.brand, cat: p.category,
+      price: p.price, badge: p.badge, sizes: p.sizes || [],
+      desc: p.description, img: p.image_url
+    }));
+  }
 
   function money(n){
     return n.toLocaleString("es-MX", {style:"currency", currency:"MXN", maximumFractionDigits:0});
@@ -867,7 +889,7 @@
     `).join("");
 
     grid.querySelectorAll(".card").forEach(card=>{
-      const id = Number(card.dataset.id);
+      const id = card.dataset.id;
       const img = card.querySelector(".card-media img");
       img.addEventListener("click", e=>{
         e.stopPropagation();
@@ -887,7 +909,7 @@
     });
   });
 
-  renderGrid();
+  loadProducts().then(renderGrid);
 
   /* ---------- Modal de producto ---------- */
   const overlay = document.getElementById("overlay");
@@ -920,7 +942,7 @@
   }
 
   function openModal(id){
-    currentProduct = PRODUCTS.find(p=>p.id===id);
+    currentProduct = PRODUCTS.find(p=>String(p.id)===String(id));
     currentQty = 1;
     qtyVal.textContent = "1";
 
