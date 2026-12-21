@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Panel de administración | La Casa Hype</title>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&display=block" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="assets/js/supabase-config.js"></script>
+<style>
+  :root{
+    --bg:#0a0a0a; --bg-soft:#121212; --card:#161616; --border:#262626;
+    --text:#f2f2f0; --muted:#9a9a95; --accent:#ff6a1a; --accent-ink:#0a0a0a;
+    --radius:14px;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{
+    background:var(--bg);color:var(--text);min-height:100vh;
+    font-family:'Inter','Helvetica Neue',Arial,sans-serif;
+  }
+  .material-symbols-outlined{
+    font-family:'Material Symbols Outlined';font-weight:normal;font-style:normal;
+    font-size:20px;line-height:1;vertical-align:middle;
+  }
+  button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit;}
+  input,select,textarea{font-family:inherit;}
+  a{color:inherit;}
+
+  .topbar{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:18px 28px;border-bottom:1px solid var(--border);background:rgba(10,10,10,.9);
+  }
+  .logo{font-family:'Anton','Helvetica Neue',Arial,sans-serif;font-size:19px;text-transform:uppercase;letter-spacing:.5px;}
+  .logo span{color:var(--accent);}
+  .btn{
+    display:inline-flex;align-items:center;gap:8px;padding:11px 20px;border-radius:999px;
+    font-weight:700;font-size:14px;transition:transform .15s;
+  }
+  .btn:active{transform:scale(.96);}
+  .btn-primary{background:var(--accent);color:var(--accent-ink);}
+  .btn-ghost{background:transparent;color:var(--text);border:1px solid var(--border);}
+  .btn-danger{background:transparent;color:#ff6a6a;border:1px solid #3a2222;}
+
+  .wrap{max-width:1100px;margin:0 auto;padding:36px 24px 80px;}
+
+  /* ---------- Login ---------- */
+  #loginScreen{
+    min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;
+  }
+  .login-card{
+    width:100%;max-width:360px;background:var(--card);border:1px solid var(--border);
+    border-radius:var(--radius);padding:36px 30px;
+  }
+  .login-card h1{font-family:'Anton','Helvetica Neue',Arial,sans-serif;font-size:22px;text-transform:uppercase;margin-bottom:6px;}
+  .login-card p{color:var(--muted);font-size:13.5px;margin-bottom:26px;}
+  .field{margin-bottom:16px;}
+  .field label{display:block;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);margin-bottom:8px;}
+  .field input, .field select, .field textarea{
+    width:100%;background:var(--bg-soft);border:1px solid var(--border);border-radius:10px;
+    padding:12px 14px;color:var(--text);font-size:14px;
+  }
+  .field input:focus, .field select:focus, .field textarea:focus{outline:1px solid var(--accent);}
+  .field textarea{resize:vertical;min-height:80px;}
+  #loginError{color:#ff6a6a;font-size:13px;margin-top:4px;min-height:18px;}
+  .login-card .btn{width:100%;justify-content:center;margin-top:8px;}
+
+  /* ---------- Admin ---------- */
+  #adminScreen{display:none;}
+  .panel-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:28px;flex-wrap:wrap;gap:14px;}
+  .panel-head h2{font-family:'Anton','Helvetica Neue',Arial,sans-serif;font-size:26px;text-transform:uppercase;}
+  .panel-head p{color:var(--muted);font-size:13.5px;margin-top:4px;}
+
+  .ptable{width:100%;border-collapse:collapse;}
+  .ptable th{
+    text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);
+    padding:0 14px 10px;border-bottom:1px solid var(--border);
+  }
+  .ptable td{padding:14px;border-bottom:1px solid var(--border);font-size:14px;vertical-align:middle;}
+  .ptable tr:last-child td{border-bottom:none;}
+  .ptable img{width:46px;height:46px;object-fit:cover;border-radius:8px;background:var(--bg-soft);}
+  .ptable .row-actions{display:flex;gap:8px;justify-content:flex-end;}
+  .icon-btn{
+    width:34px;height:34px;border-radius:8px;background:var(--bg-soft);border:1px solid var(--border);
+    display:flex;align-items:center;justify-content:center;
+  }
+  .icon-btn:hover{border-color:var(--accent);color:var(--accent);}
+  .empty-state{color:var(--muted);font-size:14px;padding:40px 0;text-align:center;}
+
+  /* ---------- Overlay / formulario ---------- */
+  .overlay{
+    position:fixed;inset:0;z-index:900;background:rgba(0,0,0,.7);
+    display:none;align-items:flex-start;justify-content:center;overflow-y:auto;padding:40px 16px;
+  }
+  .overlay.open{display:flex;}
+  .pmodal{
+    width:100%;max-width:540px;background:var(--card);border:1px solid var(--border);
+    border-radius:var(--radius);padding:30px;
+  }
+  .pmodal h3{font-family:'Anton','Helvetica Neue',Arial,sans-serif;font-size:20px;text-transform:uppercase;margin-bottom:22px;}
+  .form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+  .form-actions{display:flex;gap:12px;margin-top:22px;}
+  .form-actions .btn{flex:1;justify-content:center;}
+  .img-preview{width:100%;height:160px;object-fit:cover;border-radius:10px;background:var(--bg-soft);margin-bottom:12px;display:none;}
+  .img-preview.show{display:block;}
+  #formMsg{font-size:13px;margin-top:10px;min-height:18px;}
+  #formMsg.error{color:#ff6a6a;}
+  #formMsg.ok{color:#6adf8f;}
+
+  @media(max-width:620px){
+    .form-row{grid-template-columns:1fr;}
+    .ptable thead{display:none;}
+    .ptable, .ptable tbody, .ptable tr, .ptable td{display:block;width:100%;}
+    .ptable tr{border-bottom:1px solid var(--border);padding:12px 0;}
+    .ptable td{border-bottom:none;padding:4px 0;}
+  }
+</style>
+</head>
+<body>
+
+<div id="loginScreen">
+  <div class="login-card">
+    <h1>La Casa <span style="color:var(--accent)">Hype</span></h1>
+    <p>Panel de administración · inicia sesión para publicar productos.</p>
+    <div class="field">
+      <label>Correo</label>
+      <input type="email" id="loginEmail" autocomplete="username">
+    </div>
+    <div class="field">
+      <label>Contraseña</label>
+      <input type="password" id="loginPassword" autocomplete="current-password">
+    </div>
+    <div id="loginError"></div>
+    <button class="btn btn-primary" id="loginBtn">Iniciar sesión</button>
+  </div>
+</div>
+
+<div id="adminScreen">
+  <div class="topbar">
+    <div class="logo">LA CASA <span>HYPE</span> · ADMIN</div>
+    <button class="btn btn-ghost" id="logoutBtn">Salir</button>
+  </div>
+
+  <div class="wrap">
+    <div class="panel-head">
+      <div>
+        <h2>Productos</h2>
+        <p id="productCount">Cargando catálogo…</p>
+      </div>
+      <button class="btn btn-primary" id="newProductBtn">
+        <span class="material-symbols-outlined">add</span> Nuevo producto
+      </button>
+    </div>
+
+    <table class="ptable" id="productsTable">
+      <thead>
+        <tr>
+          <th></th><th>Producto</th><th>Categoría</th><th>Precio</th><th></th>
+        </tr>
+      </thead>
+      <tbody id="productsBody"></tbody>
+    </table>
+    <div class="empty-state" id="emptyState" style="display:none;">Todavía no hay productos. Crea el primero con "Nuevo producto".</div>
+  </div>
+</div>
+
+<div class="overlay" id="formOverlay">
+  <div class="pmodal">
+    <h3 id="formTitle">Nuevo producto</h3>
+    <img class="img-preview" id="imgPreview" alt="">
+    <div class="field">
+      <label>Foto del producto</label>
+      <input type="file" id="fieldImage" accept="image/*">
+    </div>
+    <div class="form-row">
+      <div class="field">
+        <label>Nombre</label>
+        <input type="text" id="fieldName">
+      </div>
+      <div class="field">
+        <label>Marca</label>
+        <input type="text" id="fieldBrand">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="field">
+        <label>Categoría</label>
+        <select id="fieldCategory">
+          <option value="tenis">Tenis</option>
+          <option value="polos">Polos</option>
+          <option value="shorts">Shorts</option>
+          <option value="gorras">Gorras</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Precio (MXN)</label>
+        <input type="number" id="fieldPrice" min="0" step="1">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="field">
+        <label>Etiqueta (opcional)</label>
+        <input type="text" id="fieldBadge" placeholder="Nuevo / Exclusivo / Top venta">
+      </div>
+      <div class="field">
+        <label>Tallas (separadas por coma)</label>
+        <input type="text" id="fieldSizes" placeholder="25, 26, 27, 28">
+      </div>
+    </div>
+    <div class="field">
+      <label>Descripción</label>
+      <textarea id="fieldDesc"></textarea>
+    </div>
+    <div id="formMsg"></div>
+    <div class="form-actions">
+      <button class="btn btn-ghost" id="formCancelBtn">Cancelar</button>
+      <button class="btn btn-primary" id="formSaveBtn">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  if(!window.SUPABASE_URL || !window.SUPABASE_ANON_KEY){
+    document.body.innerHTML = `
+      <div style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;
+        font-family:Inter,sans-serif;color:#f2f2f0;background:#0a0a0a;text-align:center;">
+        <div>
+          <h1 style="font-family:Anton,sans-serif;text-transform:uppercase;margin-bottom:12px;">Falta configurar Supabase</h1>
+          <p style="color:#9a9a95;max-width:420px;">Completa <code>assets/js/supabase-config.js</code> con tu
+          SUPABASE_URL y SUPABASE_ANON_KEY (Project Settings &gt; API en Supabase) y recarga esta página.</p>
+        </div>
+      </div>`;
+    throw new Error("Supabase no configurado");
+  }
+
+  const supabase = window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY);
+
+  const loginScreen = document.getElementById("loginScreen");
+  const adminScreen = document.getElementById("adminScreen");
+  const loginEmail = document.getElementById("loginEmail");
+  const loginPassword = document.getElementById("loginPassword");
+  const loginError = document.getElementById("loginError");
+
+  async function showForSession(session){
+    if(session){
+      loginScreen.style.display = "none";
+      adminScreen.style.display = "block";
+      await loadProducts();
+    }else{
+      loginScreen.style.display = "flex";
+      adminScreen.style.display = "none";
+    }
+  }
+
+  supabase.auth.onAuthStateChange((_event, session) => showForSession(session));
+  supabase.auth.getSession().then(({ data }) => showForSession(data.session));
+
+  document.getElementById("loginBtn").addEventListener("click", async () => {
+    loginError.textContent = "";
+    const { error } = await supabase.auth.signInWithPassword({
+      email: loginEmail.value.trim(),
+      password: loginPassword.value,
+    });
+    if(error) loginError.textContent = "Correo o contraseña incorrectos.";
+  });
+  [loginEmail, loginPassword].forEach(el=>{
+    el.addEventListener("keydown", e=>{ if(e.key === "Enter") document.getElementById("loginBtn").click(); });
+  });
+
+  document.getElementById("logoutBtn").addEventListener("click", () => supabase.auth.signOut());
+
+  /* ---------- Listado de productos ---------- */
+  const productsBody = document.getElementById("productsBody");
+  const productCount = document.getElementById("productCount");
+  const emptyState = document.getElementById("emptyState");
+  const productsTable = document.getElementById("productsTable");
+
+  function money(n){
+    return Number(n).toLocaleString("es-MX", {style:"currency", currency:"MXN", maximumFractionDigits:0});
+  }
+
+  let products = [];
+
+  async function loadProducts(){
+    const { data, error } = await supabase
+      .from("products")
+      .select("*")
+      .order("sort_order", { ascending:true });
+    if(error){
+      productCount.textContent = "No se pudo cargar el catálogo.";
+      return;
+    }
+    products = data || [];
+    renderTable();
+  }
+
+  function renderTable(){
+    productCount.textContent = `${products.length} producto${products.length===1?"":"s"} en el catálogo`;
+    emptyState.style.display = products.length ? "none" : "block";
+    productsTable.style.display = products.length ? "table" : "none";
+    productsBody.innerHTML = products.map(p => `
+      <tr data-id="${p.id}">
+        <td>${p.image_url ? `<img src="${p.image_url}" alt="">` : ""}</td>
+        <td><strong>${p.name}</strong><br><span style="color:var(--muted);font-size:12.5px;">${p.brand}</span></td>
+        <td style="text-transform:capitalize;">${p.category}</td>
+        <td>${money(p.price)}</td>
+        <td>
+          <div class="row-actions">
+            <button class="icon-btn edit-btn" aria-label="Editar"><span class="material-symbols-outlined">edit</span></button>
+            <button class="icon-btn delete-btn" aria-label="Eliminar"><span class="material-symbols-outlined">delete</span></button>
+          </div>
+        </td>
+      </tr>
+    `).join("");
+
+    productsBody.querySelectorAll(".edit-btn").forEach(btn=>{
+      btn.addEventListener("click", () => {
+        const id = btn.closest("tr").dataset.id;
+        openForm(products.find(p => p.id === id));
+      });
+    });
+    productsBody.querySelectorAll(".delete-btn").forEach(btn=>{
+      btn.addEventListener("click", () => deleteProduct(btn.closest("tr").dataset.id));
+    });
+  }
+
+  async function deleteProduct(id){
+    if(!confirm("¿Eliminar este producto? Esta acción no se puede deshacer.")) return;
+    const { error } = await supabase.from("products").delete().eq("id", id);
+    if(error){ alert("No se pudo eliminar: " + error.message); return; }
+    await loadProducts();
+  }
+
+  /* ---------- Formulario (crear/editar) ---------- */
+  const formOverlay = document.getElementById("formOverlay");
+  const formTitle = document.getElementById("formTitle");
+  const formMsg = document.getElementById("formMsg");
+  const imgPreview = document.getElementById("imgPreview");
+  const fieldImage = document.getElementById("fieldImage");
+  const fieldName = document.getElementById("fieldName");
+  const fieldBrand = document.getElementById("fieldBrand");
+  const fieldCategory = document.getElementById("fieldCategory");
+  const fieldPrice = document.getElementById("fieldPrice");
+  const fieldBadge = document.getElementById("fieldBadge");
+  const fieldSizes = document.getElementById("fieldSizes");
+  const fieldDesc = document.getElementById("fieldDesc");
+
+  let editingProduct = null;
+
+  function openForm(product){
+    editingProduct = product || null;
+    formTitle.textContent = product ? "Editar producto" : "Nuevo producto";
+    formMsg.textContent = "";
+    formMsg.className = "";
+    fieldImage.value = "";
+    fieldName.value = product?.name || "";
+    fieldBrand.value = product?.brand || "";
+    fieldCategory.value = product?.category || "tenis";
+    fieldPrice.value = product?.price ?? "";
+    fieldBadge.value = product?.badge || "";
+    fieldSizes.value = (product?.sizes || []).join(", ");
+    fieldDesc.value = product?.description || "";
+    if(product?.image_url){
+      imgPreview.src = product.image_url;
+      imgPreview.classList.add("show");
+    }else{
+      imgPreview.classList.remove("show");
+    }
+    formOverlay.classList.add("open");
+  }
+
+  function closeForm(){
+    formOverlay.classList.remove("open");
+  }
+
+  document.getElementById("newProductBtn").addEventListener("click", () => openForm(null));
+  document.getElementById("formCancelBtn").addEventListener("click", closeForm);
+  formOverlay.addEventListener("click", e => { if(e.target === formOverlay) closeForm(); });
+
+  fieldImage.addEventListener("change", () => {
+    const file = fieldImage.files[0];
+    if(!file) return;
+    imgPreview.src = URL.createObjectURL(file);
+    imgPreview.classList.add("show");
+  });
+
+  async function uploadImage(file){
+    const path = `${Date.now()}-${file.name.replace(/[^a-zA-Z0-9.\-_]/g, "_")}`;
+    const { error } = await supabase.storage.from("product-images").upload(path, file);
+    if(error) throw error;
+    return supabase.storage.from("product-images").getPublicUrl(path).data.publicUrl;
+  }
+
+  document.getElementById("formSaveBtn").addEventListener("click", async () => {
+    formMsg.textContent = "";
+    formMsg.className = "";
+
+    const name = fieldName.value.trim();
+    const brand = fieldBrand.value.trim();
+    const price = Number(fieldPrice.value);
+    if(!name || !brand || !price){
+      formMsg.textContent = "Nombre, marca y precio son obligatorios.";
+      formMsg.className = "error";
+      return;
+    }
+
+    formMsg.textContent = "Guardando…";
+
+    try{
+      let image_url = editingProduct?.image_url || null;
+      const file = fieldImage.files[0];
+      if(file) image_url = await uploadImage(file);
+
+      const payload = {
+        name, brand,
+        category: fieldCategory.value,
+        price,
+        badge: fieldBadge.value.trim() || null,
+        sizes: fieldSizes.value.split(",").map(s => s.trim()).filter(Boolean),
+        description: fieldDesc.value.trim(),
+        image_url,
+      };
+
+      const { error } = editingProduct
+        ? await supabase.from("products").update(payload).eq("id", editingProduct.id)
+        : await supabase.from("products").insert(payload);
+
+      if(error) throw error;
+
+      formMsg.textContent = "Guardado.";
+      formMsg.className = "ok";
+      await loadProducts();
+      closeForm();
+    }catch(err){
+      formMsg.textContent = "Error al guardar: " + err.message;
+      formMsg.className = "error";
+    }
+  });
+</script>
+</body>
+</html>
