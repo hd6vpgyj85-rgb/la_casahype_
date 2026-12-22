@@ -156,7 +156,7 @@
     <table class="ptable" id="productsTable">
       <thead>
         <tr>
-          <th></th><th>Producto</th><th>Categoría</th><th>Precio</th><th></th>
+          <th></th><th>Producto</th><th>Categoría</th><th>Precio</th><th>Stock</th><th></th>
         </tr>
       </thead>
       <tbody id="productsBody"></tbody>
@@ -207,6 +207,10 @@
         <label>Tallas (separadas por coma)</label>
         <input type="text" id="fieldSizes" placeholder="25, 26, 27, 28">
       </div>
+    </div>
+    <div class="field">
+      <label>Stock (opcional, piezas disponibles)</label>
+      <input type="number" id="fieldStock" min="0" step="1" placeholder="Déjalo vacío si no llevas control de inventario">
     </div>
     <div class="field">
       <label>Descripción</label>
@@ -291,6 +295,14 @@
     renderTable();
   }
 
+  function stockCell(stock){
+    const info = stockInfo(stock);
+    if(!info.tracked) return `<span style="color:var(--muted);">—</span>`;
+    if(info.soldOut) return `<span style="color:#ff6a6a;font-weight:700;">Agotado</span>`;
+    if(info.low) return `<span style="color:var(--accent);font-weight:700;">${info.stock} (bajo)</span>`;
+    return info.stock;
+  }
+
   function renderTable(){
     productCount.textContent = `${products.length} producto${products.length===1?"":"s"} en el catálogo`;
     emptyState.style.display = products.length ? "none" : "block";
@@ -301,6 +313,7 @@
         <td><strong>${p.name}</strong><br><span style="color:var(--muted);font-size:12.5px;">${p.brand}</span></td>
         <td style="text-transform:capitalize;">${p.category}</td>
         <td>${money(p.price)}</td>
+        <td>${stockCell(p.stock)}</td>
         <td>
           <div class="row-actions">
             <a class="icon-btn" href="producto.html?slug=${encodeURIComponent(p.slug)}" target="_blank" rel="noopener" aria-label="Ver en el sitio"><span class="material-symbols-outlined">open_in_new</span></a>
@@ -341,6 +354,7 @@
   const fieldPrice = document.getElementById("fieldPrice");
   const fieldBadge = document.getElementById("fieldBadge");
   const fieldSizes = document.getElementById("fieldSizes");
+  const fieldStock = document.getElementById("fieldStock");
   const fieldDesc = document.getElementById("fieldDesc");
 
   let editingProduct = null;
@@ -357,6 +371,7 @@
     fieldPrice.value = product?.price ?? "";
     fieldBadge.value = product?.badge || "";
     fieldSizes.value = (product?.sizes || []).join(", ");
+    fieldStock.value = (product?.stock === null || product?.stock === undefined) ? "" : product.stock;
     fieldDesc.value = product?.description || "";
     if(product?.image_url){
       imgPreview.src = product.image_url;
@@ -416,6 +431,7 @@
         price,
         badge: fieldBadge.value.trim() || null,
         sizes: fieldSizes.value.split(",").map(s => s.trim()).filter(Boolean),
+        stock: fieldStock.value.trim() === "" ? null : Number(fieldStock.value),
         description: fieldDesc.value.trim(),
         image_url,
       };

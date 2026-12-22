@@ -14,6 +14,7 @@ create table if not exists products (
   sizes text[] not null default '{}',
   description text not null default '',
   image_url text,
+  stock integer,
   sort_order integer not null default 0,
   created_at timestamptz not null default now()
 );

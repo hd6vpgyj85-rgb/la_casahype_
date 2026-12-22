@@ -243,11 +243,14 @@
   }
   .card-media img{width:100%;height:100%;object-fit:cover;transition:transform .4s;cursor:zoom-in;}
   .card:hover .card-media img{transform:scale(1.06);}
+  .card.sold-out{opacity:.6;}
   .card-media .badge{
     position:absolute;top:12px;left:12px;background:var(--accent);color:var(--accent-ink);
     font-size:10px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;
     padding:5px 10px;border-radius:999px;
   }
+  .card-media .badge.badge-soldout{background:#2a2a2a;color:var(--muted);border:1px solid var(--border);}
+  .card-media .badge.badge-low{background:#ffb27a;}
   .card-media .cat{
     position:absolute;top:12px;right:12px;background:rgba(0,0,0,.55);
     font-size:10px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;
@@ -427,6 +430,12 @@
   .modal .price{font-size:22px;margin-bottom:10px;}
   .modal-page-link{display:inline-block;font-size:12.5px;font-weight:700;color:var(--accent);margin-bottom:18px;}
   .modal-page-link:hover{text-decoration:underline;}
+  .soldout-block{
+    background:var(--bg-soft);border:1px solid var(--border);border-radius:12px;
+    padding:18px;margin-bottom:10px;
+  }
+  .soldout-block p{color:var(--muted);font-size:13.5px;margin-bottom:14px;line-height:1.6;}
+  .soldout-block .modal-order{background:var(--border);color:var(--text);}
   .modal .desc{color:var(--muted);font-size:14px;line-height:1.7;margin-bottom:22px;}
   .modal-trust{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:26px;}
   .modal-trust div{
@@ -733,6 +742,7 @@
     <span class="brand" id="modalBrand"></span>
     <h3 id="modalName"></h3>
     <div class="price" id="modalPrice"></div>
+    <div id="modalStockNote"></div>
     <a class="modal-page-link" id="modalPageLink" href="#" target="_blank" rel="noopener">Ver página de este producto ↗</a>
     <p class="desc" id="modalDesc"></p>
     <div class="modal-trust">
@@ -741,19 +751,27 @@
       <div><span class="material-symbols-outlined">local_shipping</span>Envíos locales</div>
       <div><span class="material-symbols-outlined">support_agent</span>Atención directa</div>
     </div>
-    <div id="modalSizesWrap">
-      <div class="field-label">Selecciona tu talla</div>
-      <div class="sizes" id="modalSizes"></div>
+    <div id="modalBuyBlock">
+      <div id="modalSizesWrap">
+        <div class="field-label">Selecciona tu talla</div>
+        <div class="sizes" id="modalSizes"></div>
+      </div>
+      <div class="field-label">Cantidad</div>
+      <div class="qty-row">
+        <button class="qty-btn" id="qtyMinus">−</button>
+        <b id="qtyVal">1</b>
+        <button class="qty-btn" id="qtyPlus">+</button>
+      </div>
+      <a href="#" target="_blank" rel="noopener" class="modal-order" id="modalOrder">
+        <svg class="icon-wa" viewBox="0 0 24 24"><path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.86 9.86 0 0 0 12.04 2zm0 1.67c2.11 0 4.08.82 5.58 2.31a7.85 7.85 0 0 1 2.3 5.57c0 4.34-3.53 7.87-7.88 7.87h-.01a7.9 7.9 0 0 1-4.04-1.1l-.29-.17-3.12.82.83-3.04-.19-.31a7.86 7.86 0 0 1-1.21-4.2c0-4.34 3.54-7.87 7.88-7.87h.15zm-4.3 4.46c-.16 0-.42.06-.64.31-.22.25-.84.82-.84 2s.86 2.32.98 2.48c.12.16 1.67 2.6 4.12 3.56 2.03.8 2.44.64 2.88.6.44-.04 1.43-.58 1.63-1.15.2-.56.2-1.04.14-1.14-.06-.1-.22-.16-.46-.28-.24-.12-1.43-.7-1.65-.78-.22-.08-.38-.12-.54.12-.16.24-.62.78-.76.94-.14.16-.28.18-.52.06-.24-.12-1.01-.37-1.92-1.18-.71-.63-1.19-1.42-1.33-1.66-.14-.24-.02-.37.1-.49.11-.11.24-.28.36-.42.12-.14.16-.24.24-.4.08-.16.04-.3-.02-.42-.06-.12-.54-1.32-.75-1.8-.2-.48-.4-.4-.55-.41z"/></svg> Pedir por WhatsApp
+      </a>
     </div>
-    <div class="field-label">Cantidad</div>
-    <div class="qty-row">
-      <button class="qty-btn" id="qtyMinus">−</button>
-      <b id="qtyVal">1</b>
-      <button class="qty-btn" id="qtyPlus">+</button>
+    <div id="modalSoldOutBlock" class="soldout-block" style="display:none;">
+      <p>Este producto está agotado por ahora. Escríbenos y te avisamos en cuanto vuelva a haber stock.</p>
+      <a href="#" target="_blank" rel="noopener" class="modal-order" id="modalSoldOutOrder">
+        <svg class="icon-wa" viewBox="0 0 24 24"><path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.86 9.86 0 0 0 12.04 2zm0 1.67c2.11 0 4.08.82 5.58 2.31a7.85 7.85 0 0 1 2.3 5.57c0 4.34-3.53 7.87-7.88 7.87h-.01a7.9 7.9 0 0 1-4.04-1.1l-.29-.17-3.12.82.83-3.04-.19-.31a7.86 7.86 0 0 1-1.21-4.2c0-4.34 3.54-7.87 7.88-7.87h.15zm-4.3 4.46c-.16 0-.42.06-.64.31-.22.25-.84.82-.84 2s.86 2.32.98 2.48c.12.16 1.67 2.6 4.12 3.56 2.03.8 2.44.64 2.88.6.44-.04 1.43-.58 1.63-1.15.2-.56.2-1.04.14-1.14-.06-.1-.22-.16-.46-.28-.24-.12-1.43-.7-1.65-.78-.22-.08-.38-.12-.54.12-.16.24-.62.78-.76.94-.14.16-.28.18-.52.06-.24-.12-1.01-.37-1.92-1.18-.71-.63-1.19-1.42-1.33-1.66-.14-.24-.02-.37.1-.49.11-.11.24-.28.36-.42.12-.14.16-.24.24-.4.08-.16.04-.3-.02-.42-.06-.12-.54-1.32-.75-1.8-.2-.48-.4-.4-.55-.41z"/></svg> Avisarme cuando vuelva
+      </a>
     </div>
-    <a href="#" target="_blank" rel="noopener" class="modal-order" id="modalOrder">
-      <svg class="icon-wa" viewBox="0 0 24 24"><path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.86 9.86 0 0 0 12.04 2zm0 1.67c2.11 0 4.08.82 5.58 2.31a7.85 7.85 0 0 1 2.3 5.57c0 4.34-3.53 7.87-7.88 7.87h-.01a7.9 7.9 0 0 1-4.04-1.1l-.29-.17-3.12.82.83-3.04-.19-.31a7.86 7.86 0 0 1-1.21-4.2c0-4.34 3.54-7.87 7.88-7.87h.15zm-4.3 4.46c-.16 0-.42.06-.64.31-.22.25-.84.82-.84 2s.86 2.32.98 2.48c.12.16 1.67 2.6 4.12 3.56 2.03.8 2.44.64 2.88.6.44-.04 1.43-.58 1.63-1.15.2-.56.2-1.04.14-1.14-.06-.1-.22-.16-.46-.28-.24-.12-1.43-.7-1.65-.78-.22-.08-.38-.12-.54.12-.16.24-.62.78-.76.94-.14.16-.28.18-.52.06-.24-.12-1.01-.37-1.92-1.18-.71-.63-1.19-1.42-1.33-1.66-.14-.24-.02-.37.1-.49.11-.11.24-.28.36-.42.12-.14.16-.24.24-.4.08-.16.04-.3-.02-.42-.06-.12-.54-1.32-.75-1.8-.2-.48-.4-.4-.55-.41z"/></svg> Pedir por WhatsApp
-    </a>
   </div>
 </div>
 
@@ -856,10 +874,17 @@
 
   function renderGrid(){
     const items = activeFilter === "todo" ? PRODUCTS : PRODUCTS.filter(p=>p.cat===activeFilter);
-    grid.innerHTML = items.map(p => `
-      <div class="card reveal" data-id="${p.id}" data-slug="${p.slug}">
+    grid.innerHTML = items.map(p => {
+      const info = stockInfo(p.stock);
+      const badgeHtml = info.soldOut
+        ? `<span class="badge badge-soldout">Agotado</span>`
+        : info.low
+          ? `<span class="badge badge-low">¡Quedan ${info.stock}!</span>`
+          : (p.badge ? `<span class="badge">${p.badge}</span>` : "");
+      return `
+      <div class="card reveal${info.soldOut ? ' sold-out' : ''}" data-id="${p.id}" data-slug="${p.slug}">
         <div class="card-media">
-          ${p.badge ? `<span class="badge">${p.badge}</span>` : ""}
+          ${badgeHtml}
           <span class="cat">${p.cat}</span>
           <img src="${p.img}" alt="${p.name}" loading="lazy">
         </div>
@@ -872,7 +897,8 @@
           </div>
         </div>
       </div>
-    `).join("");
+    `;
+    }).join("");
 
     grid.querySelectorAll(".card").forEach(card=>{
       const id = card.dataset.id;
@@ -904,9 +930,13 @@
   const modalName = document.getElementById("modalName");
   const modalPrice = document.getElementById("modalPrice");
   const modalPageLink = document.getElementById("modalPageLink");
+  const modalStockNote = document.getElementById("modalStockNote");
   const modalDesc = document.getElementById("modalDesc");
   const modalSizes = document.getElementById("modalSizes");
   const modalOrder = document.getElementById("modalOrder");
+  const modalBuyBlock = document.getElementById("modalBuyBlock");
+  const modalSoldOutBlock = document.getElementById("modalSoldOutBlock");
+  const modalSoldOutOrder = document.getElementById("modalSoldOutOrder");
   const qtyVal = document.getElementById("qtyVal");
 
   let currentProduct = null;
@@ -954,7 +984,17 @@
       });
     });
 
-    updateOrderLink();
+    const info = stockInfo(currentProduct.stock);
+    modalStockNote.innerHTML = info.low ? `<span class="badge badge-low" style="position:static;display:inline-block;margin-bottom:14px;">¡Quedan ${info.stock}!</span>` : "";
+    if(info.soldOut){
+      modalBuyBlock.style.display = "none";
+      modalSoldOutBlock.style.display = "block";
+      modalSoldOutOrder.href = waLink(`Hola, quiero que me avisen cuando vuelva a haber stock de:\n\n*${currentProduct.name}* (${currentProduct.brand})`);
+    }else{
+      modalBuyBlock.style.display = "block";
+      modalSoldOutBlock.style.display = "none";
+      updateOrderLink();
+    }
     overlay.classList.add("open");
     lockScroll();
   }
