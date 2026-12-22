@@ -51,6 +51,31 @@ create policy "Escritura solo administradores (cupones)"
   using (auth.role() = 'authenticated')
   with check (auth.role() = 'authenticated');
 
+create table if not exists reviews (
+  id uuid primary key default gen_random_uuid(),
+  product_id uuid not null references products(id) on delete cascade,
+  author_name text not null,
+  rating integer not null check (rating between 1 and 5),
+  comment text not null,
+  approved boolean not null default false,
+  created_at timestamptz not null default now()
+);
+
+alter table reviews enable row level security;
+
+create policy "Lectura pública de reseñas aprobadas"
+  on reviews for select
+  using (approved = true);
+
+create policy "Cualquiera puede enviar una reseña pendiente"
+  on reviews for insert
+  with check (approved = false);
+
+create policy "Administradores gestionan todas las reseñas"
+  on reviews for all
+  using (auth.role() = 'authenticated')
+  with check (auth.role() = 'authenticated');
+
 -- Bucket de almacenamiento para fotos de productos
 insert into storage.buckets (id, name, public)
 values ('product-images', 'product-images', true)
