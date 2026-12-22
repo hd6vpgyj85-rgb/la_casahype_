@@ -40,15 +40,35 @@ async function loadAllProducts(fallbackProducts){
       .select("*")
       .order("sort_order", { ascending: true });
     if(!error && data && data.length){
-      return data.map(p => ({
-        id: p.id, name: p.name, brand: p.brand, cat: p.category,
-        price: p.price, badge: p.badge, sizes: p.sizes || [],
-        desc: p.description, img: p.image_url, stock: p.stock,
-        slug: p.slug || slugify(p.name),
-      }));
+      return data.map(p => {
+        const images = (p.images && p.images.length) ? p.images : (p.image_url ? [p.image_url] : []);
+        return {
+          id: p.id, name: p.name, brand: p.brand, cat: p.category,
+          price: p.price, badge: p.badge, sizes: p.sizes || [],
+          desc: p.description, img: images[0] || p.image_url, images, stock: p.stock,
+          slug: p.slug || slugify(p.name),
+        };
+      });
     }
   }
-  return fallbackProducts.map(p => ({ ...p, slug: p.slug || slugify(p.name) }));
+  return fallbackProducts.map(p => ({
+    ...p,
+    slug: p.slug || slugify(p.name),
+    images: (p.images && p.images.length) ? p.images : (p.img ? [p.img] : []),
+  }));
+}
+
+// Categorías del catálogo: sin Supabase configurado, o sin datos, usa fallbackCategories.
+async function loadAllCategories(fallbackCategories){
+  const client = getSupabaseClient();
+  if(client){
+    const { data, error } = await client
+      .from("categories")
+      .select("*")
+      .order("sort_order", { ascending: true });
+    if(!error && data && data.length) return data;
+  }
+  return fallbackCategories;
 }
 
 // Cupones: sin Supabase configurado, o sin cupones activos, regresa [] (la UI de cupón se oculta).

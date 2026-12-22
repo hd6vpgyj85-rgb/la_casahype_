@@ -5,6 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>La Casa Hype | Sneakers &amp; Streetwear — Tuxtla Gutiérrez</title>
 <meta name="description" content="Sneakers y streetwear en Tuxtla Gutiérrez, Chiapas. Haz tu pedido directo por WhatsApp.">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20100%20100%27%3E%3Crect%20width%3D%27100%27%20height%3D%27100%27%20rx%3D%2722%27%20fill%3D%27%230a0a0a%27/%3E%3Ctext%20x%3D%2750%27%20y%3D%2771%27%20font-family%3D%27Arial%2C%20Helvetica%2C%20sans-serif%27%20font-weight%3D%27900%27%20font-size%3D%2760%27%20fill%3D%27%23ff6a1a%27%20text-anchor%3D%27middle%27%3EH%3C/text%3E%3C/svg%3E">
+<meta property="og:type" content="website">
+<meta property="og:title" content="La Casa Hype | Sneakers &amp; Streetwear — Tuxtla Gutiérrez">
+<meta property="og:description" content="Sneakers y streetwear en Tuxtla Gutiérrez, Chiapas. Haz tu pedido directo por WhatsApp.">
+<meta property="og:image" content="assets/products/oncloud-loewe-1.jpg">
+<meta property="og:locale" content="es_MX">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -100,6 +107,19 @@
     font-size:13px;font-weight:700;
   }
   .nav-cta .icon-wa{width:18px;height:18px;}
+  .nav-admin{
+    width:38px;height:38px;border-radius:50%;background:var(--bg-soft);border:1px solid var(--border);
+    display:flex;align-items:center;justify-content:center;color:var(--muted);
+    transition:color .2s,border-color .2s;flex-shrink:0;
+  }
+  .nav-admin:hover{color:var(--accent);border-color:var(--accent);}
+  .nav-admin .material-symbols-outlined{font-size:20px;}
+  .mobile-menu .nav-admin{
+    display:flex;align-items:center;justify-content:flex-start;gap:10px;width:100%;height:auto;border-radius:0;
+    background:none;border:none;border-bottom:1px solid var(--border);padding:18px 0;
+    font-size:16px;font-weight:700;color:var(--muted);
+  }
+  .mobile-menu .nav-admin .material-symbols-outlined{font-size:18px;}
   .burger{display:none;width:26px;height:20px;position:relative;}
   .burger span{
     position:absolute;left:0;right:0;height:2px;background:var(--text);
@@ -432,7 +452,41 @@
     background:rgba(0,0,0,.6);color:#fff;font-size:11px;font-weight:700;
     padding:6px 10px;border-radius:999px;pointer-events:none;
   }
-  .modal .brand{font-size:12px;color:var(--accent);font-weight:700;text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;}
+  .search-bar{
+    display:flex;align-items:center;gap:10px;background:var(--bg-soft);border:1px solid var(--border);
+    border-radius:14px;padding:12px 16px;margin-bottom:22px;max-width:420px;
+  }
+  .search-bar .material-symbols-outlined{color:var(--muted);font-size:20px;flex-shrink:0;}
+  .search-bar input{
+    flex:1;background:none;border:none;outline:none;color:var(--text);font-size:15px;
+    font-family:inherit;min-width:0;
+  }
+  .search-bar input::placeholder{color:var(--muted);}
+  .search-bar button{color:var(--muted);display:flex;flex-shrink:0;}
+  .search-bar button:hover{color:var(--accent);}
+  .empty-search{color:var(--muted);text-align:center;padding:60px 20px;font-size:15px;}
+  @media(max-width:860px){ .search-bar{max-width:100%;} }
+  .gallery-thumbs{display:flex;gap:8px;margin-bottom:20px;overflow-x:auto;-webkit-overflow-scrolling:touch;}
+  .gallery-thumbs img{
+    width:56px;height:56px;border-radius:10px;object-fit:cover;cursor:pointer;flex-shrink:0;
+    border:2px solid transparent;opacity:.55;transition:opacity .2s,border-color .2s;
+  }
+  .gallery-thumbs img.active{opacity:1;border-color:var(--accent);}
+  .modal-brand-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:6px;}
+  .modal .brand{font-size:12px;color:var(--accent);font-weight:700;text-transform:uppercase;letter-spacing:1px;margin-bottom:0;}
+  .share-btn{
+    width:34px;height:34px;border-radius:50%;background:var(--bg-soft);border:1px solid var(--border);
+    display:flex;align-items:center;justify-content:center;color:var(--muted);flex-shrink:0;
+    transition:color .2s,border-color .2s;position:relative;
+  }
+  .share-btn:hover{color:var(--accent);border-color:var(--accent);}
+  .share-btn .material-symbols-outlined{font-size:17px;}
+  .share-toast{
+    position:absolute;top:50%;right:calc(100% + 10px);background:var(--accent);color:#000;
+    font-size:12px;font-weight:700;padding:6px 12px;border-radius:999px;white-space:nowrap;
+    opacity:0;transform:translateY(-50%) translateX(4px);transition:opacity .2s,transform .2s;pointer-events:none;
+  }
+  .share-toast.show{opacity:1;transform:translateY(-50%) translateX(0);}
   .modal h3{
     font-family:'Anton', 'Helvetica Neue', Arial, sans-serif;
     font-size:26px;font-weight:400;margin-bottom:10px;letter-spacing:.3px;text-transform:uppercase;
@@ -509,6 +563,7 @@
   @media(max-width:860px){
     .nav-links{display:none;}
     .nav-cta{display:none;}
+    .nav-admin{display:none;}
     .burger{display:block;}
 
     .hero{
@@ -559,6 +614,9 @@
     <a class="nav-cta" id="navWa" href="#" target="_blank" rel="noopener">
       <svg class="icon-wa" viewBox="0 0 24 24"><path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.86 9.86 0 0 0 12.04 2zm0 1.67c2.11 0 4.08.82 5.58 2.31a7.85 7.85 0 0 1 2.3 5.57c0 4.34-3.53 7.87-7.88 7.87h-.01a7.9 7.9 0 0 1-4.04-1.1l-.29-.17-3.12.82.83-3.04-.19-.31a7.86 7.86 0 0 1-1.21-4.2c0-4.34 3.54-7.87 7.88-7.87h.15zm-4.3 4.46c-.16 0-.42.06-.64.31-.22.25-.84.82-.84 2s.86 2.32.98 2.48c.12.16 1.67 2.6 4.12 3.56 2.03.8 2.44.64 2.88.6.44-.04 1.43-.58 1.63-1.15.2-.56.2-1.04.14-1.14-.06-.1-.22-.16-.46-.28-.24-.12-1.43-.7-1.65-.78-.22-.08-.38-.12-.54.12-.16.24-.62.78-.76.94-.14.16-.28.18-.52.06-.24-.12-1.01-.37-1.92-1.18-.71-.63-1.19-1.42-1.33-1.66-.14-.24-.02-.37.1-.49.11-.11.24-.28.36-.42.12-.14.16-.24.24-.4.08-.16.04-.3-.02-.42-.06-.12-.54-1.32-.75-1.8-.2-.48-.4-.4-.55-.41z"/></svg> Pedir por WhatsApp
     </a>
+    <a class="nav-admin" href="admin.html" title="Acceso administrador" aria-label="Acceso administrador">
+      <span class="material-symbols-outlined">admin_panel_settings</span>
+    </a>
     <button class="burger" id="burgerBtn" aria-label="Menú"><span></span><span></span><span></span></button>
   </div>
 </header>
@@ -569,6 +627,9 @@
   <a href="#ubicaciones">Ubicaciones</a>
   <a href="#contacto">Contacto</a>
   <a class="nav-cta" id="navWaMobile" href="#" target="_blank" rel="noopener">Pedir por WhatsApp</a>
+  <a class="nav-admin" href="admin.html">
+    <span class="material-symbols-outlined">admin_panel_settings</span> Acceso administrador
+  </a>
 </div>
 
 <section class="hero">
@@ -612,15 +673,20 @@
       <p>Toca cualquier producto para elegir talla y mandar tu pedido directo por WhatsApp.</p>
     </div>
 
+    <div class="search-bar">
+      <span class="material-symbols-outlined">search</span>
+      <input type="text" id="searchInput" placeholder="Busca por nombre o marca…">
+      <button type="button" id="searchClear" style="display:none;" aria-label="Limpiar búsqueda">
+        <span class="material-symbols-outlined">close</span>
+      </button>
+    </div>
+
     <div class="filters" id="filters">
       <button class="filter-btn active" data-filter="todo">Todo</button>
-      <button class="filter-btn" data-filter="tenis">Tenis</button>
-      <button class="filter-btn" data-filter="polos">Polos</button>
-      <button class="filter-btn" data-filter="shorts">Shorts</button>
-      <button class="filter-btn" data-filter="gorras">Gorras</button>
     </div>
 
     <div class="grid" id="productGrid"></div>
+    <div class="empty-search" id="emptySearch" style="display:none;">No encontramos productos con ese nombre o marca.</div>
   </div>
 </section>
 
@@ -741,7 +807,6 @@
       <div class="foot-col reveal">
         <h5>Catálogo</h5>
         <a href="#catalogo">Tenis</a>
-        <a href="#catalogo">Polos</a>
         <a href="#catalogo">Shorts</a>
         <a href="#catalogo">Gorras</a>
       </div>
@@ -777,7 +842,13 @@
     <button class="modal-close" id="modalClose"><span class="material-symbols-outlined">close</span></button>
     <div style="clear:both;"></div>
     <div class="modal-media" id="modalMedia"></div>
-    <span class="brand" id="modalBrand"></span>
+    <div class="gallery-thumbs" id="modalThumbs"></div>
+    <div class="modal-brand-row">
+      <span class="brand" id="modalBrand"></span>
+      <button type="button" class="share-btn" id="modalShareBtn" aria-label="Compartir producto" title="Compartir producto">
+        <span class="material-symbols-outlined">share</span>
+      </button>
+    </div>
     <h3 id="modalName"></h3>
     <div class="price" id="modalPrice"></div>
     <div id="modalStockNote"></div>
@@ -861,14 +932,17 @@
 <script>
   const WHATSAPP_NUMBER = "529614071529";
 
+  const FALLBACK_CATEGORIES = [
+    { name:"Tenis", slug:"tenis" },
+    { name:"Shorts", slug:"shorts" },
+    { name:"Gorras", slug:"gorras" },
+  ];
+
   const FALLBACK_PRODUCTS = [
-    { id:1, name:"On Cloud Cloudtec Phase", brand:"On", cat:"tenis", price:3290, badge:"Exclusivo", sizes:["25","26","27","28"], desc:"Suela CloudTec en relieve, piel y mesh técnico en negro total. Pieza statement con acabado premium.", img:"assets/products/oncloud-loewe-1.jpg" },
+    { id:1, name:"On Cloud Cloudtec Phase", brand:"On", cat:"tenis", price:3290, badge:"Exclusivo", sizes:["25","26","27","28"], desc:"Suela CloudTec en relieve, piel y mesh técnico en negro total. Pieza statement con acabado premium.", img:"assets/products/oncloud-loewe-1.jpg", images:["assets/products/oncloud-loewe-1.jpg","assets/products/oncloud-loewe-2.jpg","assets/products/oncloud-loewe-3.jpg","assets/products/oncloud-loewe-4.jpg"] },
     { id:2, name:"On Cloud Sport White", brand:"On", cat:"tenis", price:2890, badge:"Nuevo", sizes:["24","25","26","27","28"], desc:"Malla técnica blanca con detalles negros, amortiguación CloudTec para uso diario.", img:"assets/products/polo-red-oncloud-set.jpg" },
     { id:3, name:"On Cloud Pulse Grey", brand:"On", cat:"tenis", price:2950, badge:null, sizes:["24","25","26","27","28"], desc:"Colorway gris y blanco, diseño aerodinámico con suela ligera multicapa.", img:"assets/products/navy-set-closeup.jpg" },
     { id:4, name:"Botines Dior Urban", brand:"Dior", cat:"tenis", price:3490, badge:"Exclusivo", sizes:["25","26","27","28"], desc:"Bota urbana con estampado monogram all-over y suela todo terreno.", img:"assets/products/grey-set-closeup.jpg" },
-    { id:5, name:"Polo Lacoste Red Stripe", brand:"Lacoste", cat:"polos", price:650, badge:"Top venta", sizes:["CH","M","G","XG"], desc:"Polo piqué rojo con franja gris y negra en manga, cuello contraste.", img:"assets/products/polo-red-full.jpg" },
-    { id:6, name:"Polo Lacoste Grey Tricolor", brand:"Lacoste", cat:"polos", price:650, badge:null, sizes:["CH","M","G","XG"], desc:"Polo gris jaspeado con cuello tricolor azul, blanco y rojo.", img:"assets/products/grey-polo-full.jpg" },
-    { id:7, name:"Polo Lacoste Navy Stripe", brand:"Lacoste", cat:"polos", price:650, badge:"Nuevo", sizes:["CH","M","G","XG"], desc:"Polo azul marino con vivos tricolor en cuello y mangas.", img:"assets/products/navy-polo-full.jpg" },
     { id:8, name:"Gorra Flame Black", brand:"La Casa Hype", cat:"gorras", price:350, badge:"Exclusivo", sizes:["Única"], desc:"Gorra negra con bordado flame rojo estilo streetwear, ajuste snapback.", img:"assets/products/polo-red-oncloud-set.jpg" },
     { id:9, name:"Gorra Honda Red", brand:"Honda", cat:"gorras", price:330, badge:null, sizes:["Única"], desc:"Gorra roja con bordado Honda, visera curva, ajuste snapback.", img:"assets/products/grey-set-closeup.jpg" },
     { id:10, name:"Gorra Sky Blue Star", brand:"La Casa Hype", cat:"gorras", price:330, badge:"Nuevo", sizes:["Única"], desc:"Gorra celeste con bordado de estrella y visera dos tonos.", img:"assets/products/navy-set-closeup.jpg" },
@@ -936,10 +1010,26 @@
 
   const grid = document.getElementById("productGrid");
   const filters = document.getElementById("filters");
+  const searchInput = document.getElementById("searchInput");
+  const searchClear = document.getElementById("searchClear");
+  const emptySearch = document.getElementById("emptySearch");
   let activeFilter = "todo";
+  let searchTerm = "";
+  let CATEGORIES = FALLBACK_CATEGORIES;
+
+  function categoryName(slug){
+    const c = CATEGORIES.find(c => c.slug === slug);
+    return c ? c.name : slug;
+  }
 
   function renderGrid(){
-    const items = activeFilter === "todo" ? PRODUCTS : PRODUCTS.filter(p=>p.cat===activeFilter);
+    let items = activeFilter === "todo" ? PRODUCTS : PRODUCTS.filter(p=>p.cat===activeFilter);
+    if(searchTerm){
+      items = items.filter(p =>
+        p.name.toLowerCase().includes(searchTerm) || p.brand.toLowerCase().includes(searchTerm)
+      );
+    }
+    emptySearch.style.display = items.length ? "none" : "block";
     grid.innerHTML = items.map(p => {
       const info = stockInfo(p.stock);
       const badgeHtml = info.soldOut
@@ -951,7 +1041,7 @@
       <div class="card reveal${info.soldOut ? ' sold-out' : ''}" data-id="${p.id}" data-slug="${p.slug}">
         <div class="card-media">
           ${badgeHtml}
-          <span class="cat">${p.cat}</span>
+          <span class="cat">${categoryName(p.cat)}</span>
           <img src="${p.img}" alt="${p.name}" loading="lazy">
         </div>
         <div class="card-body">
@@ -978,26 +1068,57 @@
     revealObserve(grid.querySelectorAll(".card.reveal"));
   }
 
-  filters.querySelectorAll(".filter-btn").forEach(btn=>{
-    btn.addEventListener("click", ()=>{
-      filters.querySelectorAll(".filter-btn").forEach(b=>b.classList.remove("active"));
-      btn.classList.add("active");
-      activeFilter = btn.dataset.filter;
-      renderGrid();
+  function wireFilterButtons(){
+    filters.querySelectorAll(".filter-btn").forEach(btn=>{
+      btn.addEventListener("click", ()=>{
+        filters.querySelectorAll(".filter-btn").forEach(b=>b.classList.remove("active"));
+        btn.classList.add("active");
+        activeFilter = btn.dataset.filter;
+        renderGrid();
+      });
     });
+  }
+
+  function renderFilters(){
+    filters.innerHTML = `<button class="filter-btn active" data-filter="todo">Todo</button>` +
+      CATEGORIES.map(c => `<button class="filter-btn" data-filter="${c.slug}">${c.name}</button>`).join("");
+    activeFilter = "todo";
+    wireFilterButtons();
+  }
+
+  async function loadCategories(){
+    CATEGORIES = await loadAllCategories(FALLBACK_CATEGORIES);
+    renderFilters();
+    renderGrid();
+  }
+
+  searchInput.addEventListener("input", ()=>{
+    searchTerm = searchInput.value.trim().toLowerCase();
+    searchClear.style.display = searchTerm ? "flex" : "none";
+    renderGrid();
+  });
+  searchClear.addEventListener("click", ()=>{
+    searchInput.value = "";
+    searchTerm = "";
+    searchClear.style.display = "none";
+    searchInput.focus();
+    renderGrid();
   });
 
   loadProducts().then(renderGrid);
+  loadCategories();
   loadCoupons();
   loadTestimonials();
 
   /* ---------- Modal de producto ---------- */
   const overlay = document.getElementById("overlay");
   const modalMedia = document.getElementById("modalMedia");
+  const modalThumbs = document.getElementById("modalThumbs");
   const modalBrand = document.getElementById("modalBrand");
   const modalName = document.getElementById("modalName");
   const modalPrice = document.getElementById("modalPrice");
   const modalPageLink = document.getElementById("modalPageLink");
+  const modalShareBtn = document.getElementById("modalShareBtn");
   const modalStockNote = document.getElementById("modalStockNote");
   const modalDesc = document.getElementById("modalDesc");
   const modalSizes = document.getElementById("modalSizes");
@@ -1042,11 +1163,53 @@
     couponMsg.className = "";
     couponWrap.style.display = COUPONS.length ? "block" : "none";
 
-    modalMedia.innerHTML = `<img src="${currentProduct.img}" alt="${currentProduct.name}">`;
+    const galleryImgs = (currentProduct.images && currentProduct.images.length) ? currentProduct.images : [currentProduct.img];
+    modalMedia.innerHTML = `<img src="${galleryImgs[0]}" alt="${currentProduct.name}">`;
+    if(galleryImgs.length > 1){
+      modalThumbs.innerHTML = galleryImgs.map((src,i)=>
+        `<img src="${src}" alt="${currentProduct.name}" class="${i===0 ? 'active':''}" data-i="${i}">`
+      ).join("");
+      modalThumbs.style.display = "flex";
+      modalThumbs.querySelectorAll("img").forEach(thumb=>{
+        thumb.addEventListener("click", ()=>{
+          modalThumbs.querySelectorAll("img").forEach(t=>t.classList.remove("active"));
+          thumb.classList.add("active");
+          modalMedia.querySelector("img").src = thumb.src;
+        });
+      });
+    }else{
+      modalThumbs.innerHTML = "";
+      modalThumbs.style.display = "none";
+    }
     modalBrand.textContent = currentProduct.brand;
     modalName.textContent = currentProduct.name;
     modalPrice.textContent = money(currentProduct.price);
     modalPageLink.href = `producto.html?slug=${encodeURIComponent(currentProduct.slug)}`;
+    modalShareBtn.onclick = async ()=>{
+      const shareUrl = `${location.origin}${location.pathname.replace(/index\.html$/,'')}producto.html?slug=${encodeURIComponent(currentProduct.slug)}`;
+      if(navigator.share){
+        try{ await navigator.share({ title: currentProduct.name, text: `Mira "${currentProduct.name}" en La Casa Hype`, url: shareUrl }); }
+        catch(e){ /* usuario canceló el share nativo */ }
+        return;
+      }
+      try{ await navigator.clipboard.writeText(shareUrl); }
+      catch(e){
+        const tmp = document.createElement("input");
+        tmp.value = shareUrl;
+        document.body.appendChild(tmp);
+        tmp.select();
+        document.execCommand("copy");
+        tmp.remove();
+      }
+      const existing = modalShareBtn.querySelector(".share-toast");
+      if(existing) existing.remove();
+      const toast = document.createElement("span");
+      toast.className = "share-toast";
+      toast.textContent = "¡Link copiado!";
+      modalShareBtn.appendChild(toast);
+      requestAnimationFrame(()=> toast.classList.add("show"));
+      setTimeout(()=>{ toast.classList.remove("show"); setTimeout(()=> toast.remove(), 200); }, 1800);
+    };
     modalDesc.textContent = currentProduct.desc;
 
     modalSizes.innerHTML = currentProduct.sizes.map((s,i)=>

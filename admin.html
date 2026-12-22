@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Panel de administración | La Casa Hype</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20100%20100%27%3E%3Crect%20width%3D%27100%27%20height%3D%27100%27%20rx%3D%2722%27%20fill%3D%27%230a0a0a%27/%3E%3Ctext%20x%3D%2750%27%20y%3D%2771%27%20font-family%3D%27Arial%2C%20Helvetica%2C%20sans-serif%27%20font-weight%3D%27900%27%20font-size%3D%2760%27%20fill%3D%27%23ff6a1a%27%20text-anchor%3D%27middle%27%3EH%3C/text%3E%3C/svg%3E">
+<meta name="robots" content="noindex, nofollow">
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&display=block" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -107,8 +109,54 @@
   .form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
   .form-actions{display:flex;gap:12px;margin-top:22px;}
   .form-actions .btn{flex:1;justify-content:center;}
-  .img-preview{width:100%;height:160px;object-fit:cover;border-radius:10px;background:var(--bg-soft);margin-bottom:12px;display:none;}
-  .img-preview.show{display:block;}
+  .gallery-edit{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px;}
+  .gallery-thumb{position:relative;width:76px;height:76px;border-radius:10px;overflow:hidden;background:var(--bg-soft);border:2px solid transparent;flex-shrink:0;}
+  .gallery-thumb.is-cover{border-color:var(--accent);}
+  .gallery-thumb img{width:100%;height:100%;object-fit:cover;display:block;}
+  .gallery-thumb .cover-tag{
+    position:absolute;left:0;right:0;bottom:0;background:rgba(255,106,26,.9);color:#000;
+    font-size:9px;font-weight:800;text-align:center;padding:2px 0;text-transform:uppercase;
+  }
+  .gallery-thumb .thumb-cover-btn, .gallery-thumb .thumb-remove-btn{
+    position:absolute;top:3px;width:20px;height:20px;border-radius:50%;
+    background:rgba(0,0,0,.65);color:#fff;display:flex;align-items:center;justify-content:center;
+  }
+  .gallery-thumb .thumb-cover-btn .material-symbols-outlined, .gallery-thumb .thumb-remove-btn .material-symbols-outlined{font-size:13px;}
+  .gallery-thumb .thumb-cover-btn{left:3px;}
+  .gallery-thumb .thumb-remove-btn{right:3px;}
+  .gallery-empty{color:var(--muted);font-size:13px;}
+
+  .toast-container{
+    position:fixed;left:50%;bottom:24px;transform:translateX(-50%);
+    z-index:999;display:flex;flex-direction:column;gap:10px;align-items:center;
+    width:calc(100% - 32px);max-width:420px;pointer-events:none;
+  }
+  .toast{
+    position:relative;overflow:hidden;width:100%;
+    background:#161616;border:1px solid var(--border);border-radius:14px;
+    padding:14px 16px;display:flex;align-items:center;gap:14px;
+    box-shadow:0 12px 32px rgba(0,0,0,.45);
+    opacity:0;transform:translateY(16px) scale(.97);
+    transition:opacity .28s ease,transform .28s ease;
+    pointer-events:auto;
+  }
+  .toast.show{opacity:1;transform:translateY(0) scale(1);}
+  .toast-msg{flex:1;font-size:14px;color:#f2f2f0;}
+  .toast-undo{
+    flex-shrink:0;background:none;border:none;color:var(--accent);
+    font-weight:700;font-size:14px;text-transform:uppercase;letter-spacing:.3px;
+    padding:4px 2px;cursor:pointer;
+  }
+  .toast-undo:hover{text-decoration:underline;}
+  .toast-progress{
+    position:absolute;left:0;bottom:0;height:3px;width:100%;
+    background:var(--accent);transition:width linear;
+  }
+  @media(max-width:480px){
+    .toast-container{bottom:16px;width:calc(100% - 20px);}
+    .toast{padding:12px 14px;gap:10px;}
+    .toast-msg{font-size:13px;}
+  }
   #formMsg{font-size:13px;margin-top:10px;min-height:18px;}
   #formMsg.error{color:#ff6a6a;}
   #formMsg.ok{color:#6adf8f;}
@@ -149,6 +197,24 @@
 
   <div class="wrap">
     <div class="panel-head">
+      <div>
+        <h2>Categorías</h2>
+        <p id="categoryCount">Cargando categorías…</p>
+      </div>
+      <button class="btn btn-primary" id="newCategoryBtn">
+        <span class="material-symbols-outlined">add</span> Nueva categoría
+      </button>
+    </div>
+
+    <table class="ptable" id="categoriesTable">
+      <thead>
+        <tr><th>Nombre</th><th>Slug</th><th>Productos</th><th></th></tr>
+      </thead>
+      <tbody id="categoriesBody"></tbody>
+    </table>
+    <div class="empty-state" id="categoriesEmptyState" style="display:none;">Todavía no hay categorías. Crea la primera con "Nueva categoría".</div>
+
+    <div class="panel-head" style="margin-top:56px;">
       <div>
         <h2>Productos</h2>
         <p id="productCount">Cargando catálogo…</p>
@@ -208,11 +274,11 @@
 
     <div class="panel-head" style="margin-top:56px;">
       <div>
-        <h2>Testimonios</h2>
-        <p id="testimonialCount">Cargando testimonios…</p>
+        <h2>Referencias</h2>
+        <p id="testimonialCount">Cargando referencias…</p>
       </div>
       <button class="btn btn-primary" id="newTestimonialBtn">
-        <span class="material-symbols-outlined">add</span> Nuevo testimonio
+        <span class="material-symbols-outlined">add</span> Nueva referencia
       </button>
     </div>
 
@@ -222,17 +288,17 @@
       </thead>
       <tbody id="testimonialsBody"></tbody>
     </table>
-    <div class="empty-state" id="testimonialsEmptyState" style="display:none;">Todavía no hay testimonios. Crea el primero con "Nuevo testimonio".</div>
+    <div class="empty-state" id="testimonialsEmptyState" style="display:none;">Todavía no hay referencias. Crea la primera con "Nueva referencia".</div>
   </div>
 </div>
 
 <div class="overlay" id="formOverlay">
   <div class="pmodal">
     <h3 id="formTitle">Nuevo producto</h3>
-    <img class="img-preview" id="imgPreview" alt="">
     <div class="field">
-      <label>Foto del producto</label>
-      <input type="file" id="fieldImage" accept="image/*">
+      <label>Fotos del producto (la primera es la portada)</label>
+      <div class="gallery-edit" id="galleryEdit"></div>
+      <input type="file" id="fieldImage" accept="image/*" multiple>
     </div>
     <div class="form-row">
       <div class="field">
@@ -249,7 +315,6 @@
         <label>Categoría</label>
         <select id="fieldCategory">
           <option value="tenis">Tenis</option>
-          <option value="polos">Polos</option>
           <option value="shorts">Shorts</option>
           <option value="gorras">Gorras</option>
         </select>
@@ -325,7 +390,7 @@
 
 <div class="overlay" id="testimonialFormOverlay">
   <div class="pmodal">
-    <h3 id="testimonialFormTitle">Nuevo testimonio</h3>
+    <h3 id="testimonialFormTitle">Nueva referencia</h3>
     <div class="field">
       <label>Nombre del cliente</label>
       <input type="text" id="testimonialFieldName" placeholder="Ej. Jorge R.">
@@ -345,6 +410,23 @@
     </div>
   </div>
 </div>
+
+<div class="overlay" id="categoryFormOverlay">
+  <div class="pmodal">
+    <h3>Nueva categoría</h3>
+    <div class="field">
+      <label>Nombre</label>
+      <input type="text" id="categoryFieldName" placeholder="Ej. Chamarras">
+    </div>
+    <div id="categoryFormMsg"></div>
+    <div class="form-actions">
+      <button class="btn btn-ghost" id="categoryFormCancelBtn">Cancelar</button>
+      <button class="btn btn-primary" id="categoryFormSaveBtn">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-container" id="toastContainer"></div>
 
 <script>
   if(!window.SUPABASE_URL || !window.SUPABASE_ANON_KEY){
@@ -373,6 +455,7 @@
       loginScreen.style.display = "none";
       adminScreen.style.display = "block";
       await loadProducts();
+      await loadCategoriesAdmin();
       await loadCouponsAdmin();
       await loadReviewsAdmin();
       await loadTestimonialsAdmin();
@@ -399,6 +482,46 @@
 
   document.getElementById("logoutBtn").addEventListener("click", () => supabase.auth.signOut());
 
+  /* ---------- Toast con deshacer ---------- */
+  const toastContainer = document.getElementById("toastContainer");
+
+  function showUndoToast(message, onUndo, onCommit, duration = 3000){
+    const toast = document.createElement("div");
+    toast.className = "toast";
+    toast.innerHTML = `
+      <span class="toast-msg">${message}</span>
+      <button type="button" class="toast-undo">Deshacer</button>
+      <div class="toast-progress"></div>
+    `;
+    toastContainer.appendChild(toast);
+    requestAnimationFrame(() => toast.classList.add("show"));
+
+    const progress = toast.querySelector(".toast-progress");
+    progress.style.transitionDuration = duration + "ms";
+    requestAnimationFrame(() => requestAnimationFrame(() => { progress.style.width = "0%"; }));
+
+    let settled = false;
+    function dismiss(){
+      toast.classList.remove("show");
+      setTimeout(() => toast.remove(), 250);
+    }
+
+    const timer = setTimeout(async () => {
+      if(settled) return;
+      settled = true;
+      dismiss();
+      await onCommit();
+    }, duration);
+
+    toast.querySelector(".toast-undo").addEventListener("click", async () => {
+      if(settled) return;
+      settled = true;
+      clearTimeout(timer);
+      dismiss();
+      await onUndo();
+    });
+  }
+
   /* ---------- Listado de productos ---------- */
   const productsBody = document.getElementById("productsBody");
   const productCount = document.getElementById("productCount");
@@ -406,6 +529,7 @@
   const productsTable = document.getElementById("productsTable");
 
   let products = [];
+  let categories = [];
 
   async function loadProducts(){
     const { data, error } = await supabase
@@ -428,6 +552,11 @@
     return info.stock;
   }
 
+  function categoryName(slug){
+    const c = categories.find(c => c.slug === slug);
+    return c ? c.name : slug;
+  }
+
   function renderTable(){
     productCount.textContent = `${products.length} producto${products.length===1?"":"s"} en el catálogo`;
     emptyState.style.display = products.length ? "none" : "block";
@@ -436,7 +565,7 @@
       <tr data-id="${p.id}">
         <td>${p.image_url ? `<img src="${p.image_url}" alt="">` : ""}</td>
         <td><strong>${p.name}</strong><br><span style="color:var(--muted);font-size:12.5px;">${p.brand}</span></td>
-        <td style="text-transform:capitalize;">${p.category}</td>
+        <td>${categoryName(p.category)}</td>
         <td>${money(p.price)}</td>
         <td>${stockCell(p.stock)}</td>
         <td>
@@ -460,18 +589,138 @@
     });
   }
 
-  async function deleteProduct(id){
-    if(!confirm("¿Eliminar este producto? Esta acción no se puede deshacer.")) return;
-    const { error } = await supabase.from("products").delete().eq("id", id);
-    if(error){ alert("No se pudo eliminar: " + error.message); return; }
-    await loadProducts();
+  function deleteProduct(id){
+    const product = products.find(p => p.id === id);
+    if(!product) return;
+
+    products = products.filter(p => p.id !== id);
+    renderTable();
+    renderCategories();
+
+    showUndoToast(
+      `"${product.name}" eliminado`,
+      async () => { await loadProducts(); renderCategories(); },
+      async () => {
+        const { error } = await supabase.from("products").delete().eq("id", id);
+        if(error){ alert("No se pudo eliminar: " + error.message); await loadProducts(); renderCategories(); }
+      }
+    );
   }
+
+  /* ---------- Categorías ---------- */
+  const categoriesBody = document.getElementById("categoriesBody");
+  const categoryCount = document.getElementById("categoryCount");
+  const categoriesEmptyState = document.getElementById("categoriesEmptyState");
+  const categoriesTable = document.getElementById("categoriesTable");
+
+  async function loadCategoriesAdmin(){
+    const { data, error } = await supabase
+      .from("categories")
+      .select("*")
+      .order("sort_order", { ascending: true });
+    if(error){
+      categoryCount.textContent = "No se pudieron cargar las categorías.";
+      return;
+    }
+    categories = data || [];
+    renderCategories();
+    renderTable();
+    populateCategorySelect();
+  }
+
+  function productCountForCategory(slug){
+    return products.filter(p => p.category === slug).length;
+  }
+
+  function renderCategories(){
+    categoryCount.textContent = `${categories.length} categoría(s)`;
+    categoriesTable.style.display = categories.length ? "table" : "none";
+    categoriesEmptyState.style.display = categories.length ? "none" : "block";
+    categoriesBody.innerHTML = categories.map(c => `
+      <tr>
+        <td><b>${c.name}</b></td>
+        <td style="color:var(--muted);">${c.slug}</td>
+        <td>${productCountForCategory(c.slug)}</td>
+        <td style="white-space:nowrap;">
+          <button class="icon-btn" data-delete-category="${c.id}" title="Eliminar"><span class="material-symbols-outlined">delete</span></button>
+        </td>
+      </tr>
+    `).join("");
+
+    categoriesBody.querySelectorAll("[data-delete-category]").forEach(btn=>{
+      btn.addEventListener("click", () => deleteCategory(btn.dataset.deleteCategory));
+    });
+  }
+
+  async function deleteCategory(id){
+    const cat = categories.find(c => c.id === id);
+    if(!cat) return;
+    if(productCountForCategory(cat.slug) > 0){
+      alert(`No se puede eliminar "${cat.name}" porque todavía hay productos en esa categoría. Cámbialos de categoría primero.`);
+      return;
+    }
+    if(!confirm(`¿Eliminar la categoría "${cat.name}"?`)) return;
+    await supabase.from("categories").delete().eq("id", id);
+    await loadCategoriesAdmin();
+  }
+
+  function populateCategorySelect(){
+    const current = fieldCategory.value;
+    fieldCategory.innerHTML = categories.map(c => `<option value="${c.slug}">${c.name}</option>`).join("");
+    if(categories.some(c => c.slug === current)) fieldCategory.value = current;
+  }
+
+  const categoryFormOverlay = document.getElementById("categoryFormOverlay");
+  const categoryFormMsg = document.getElementById("categoryFormMsg");
+  const categoryFieldName = document.getElementById("categoryFieldName");
+
+  function openCategoryForm(){
+    categoryFormMsg.textContent = "";
+    categoryFormMsg.className = "";
+    categoryFieldName.value = "";
+    categoryFormOverlay.classList.add("open");
+  }
+  function closeCategoryForm(){
+    categoryFormOverlay.classList.remove("open");
+  }
+  document.getElementById("newCategoryBtn").addEventListener("click", openCategoryForm);
+  document.getElementById("categoryFormCancelBtn").addEventListener("click", closeCategoryForm);
+  categoryFormOverlay.addEventListener("click", e => { if(e.target === categoryFormOverlay) closeCategoryForm(); });
+
+  document.getElementById("categoryFormSaveBtn").addEventListener("click", async () => {
+    categoryFormMsg.textContent = "";
+    categoryFormMsg.className = "";
+    const name = categoryFieldName.value.trim();
+    if(!name){
+      categoryFormMsg.textContent = "El nombre es obligatorio.";
+      categoryFormMsg.className = "error";
+      return;
+    }
+    const slug = slugify(name);
+    if(categories.some(c => c.slug === slug)){
+      categoryFormMsg.textContent = "Ya existe una categoría con ese nombre.";
+      categoryFormMsg.className = "error";
+      return;
+    }
+    categoryFormMsg.textContent = "Guardando…";
+    try{
+      const { error } = await supabase.from("categories").insert({ name, slug, sort_order: categories.length });
+      if(error) throw error;
+      categoryFormMsg.textContent = "Guardado.";
+      categoryFormMsg.className = "ok";
+      await loadCategoriesAdmin();
+      closeCategoryForm();
+    }catch(err){
+      categoryFormMsg.textContent = "Error al guardar: " + err.message;
+      categoryFormMsg.className = "error";
+    }
+  });
 
   /* ---------- Formulario (crear/editar) ---------- */
   const formOverlay = document.getElementById("formOverlay");
   const formTitle = document.getElementById("formTitle");
   const formMsg = document.getElementById("formMsg");
-  const imgPreview = document.getElementById("imgPreview");
+  const galleryEdit = document.getElementById("galleryEdit");
   const fieldImage = document.getElementById("fieldImage");
   const fieldName = document.getElementById("fieldName");
   const fieldBrand = document.getElementById("fieldBrand");
@@ -483,6 +732,30 @@
   const fieldDesc = document.getElementById("fieldDesc");
 
   let editingProduct = null;
+  let currentImages = []; // { url, file } — file solo presente en fotos nuevas sin subir todavía.
+
+  function renderGalleryEdit(){
+    galleryEdit.innerHTML = currentImages.length ? currentImages.map((img, i) => `
+      <div class="gallery-thumb${i===0 ? ' is-cover' : ''}">
+        <img src="${img.url}" alt="">
+        ${i===0
+          ? `<span class="cover-tag">Portada</span>`
+          : `<button type="button" class="thumb-cover-btn" data-i="${i}" title="Usar como portada"><span class="material-symbols-outlined">star</span></button>`}
+        <button type="button" class="thumb-remove-btn" data-i="${i}" title="Quitar"><span class="material-symbols-outlined">close</span></button>
+      </div>
+    `).join("") : `<div class="gallery-empty">Sin fotos todavía.</div>`;
+
+    galleryEdit.querySelectorAll(".thumb-remove-btn").forEach(btn=>{
+      btn.addEventListener("click", () => { currentImages.splice(Number(btn.dataset.i), 1); renderGalleryEdit(); });
+    });
+    galleryEdit.querySelectorAll(".thumb-cover-btn").forEach(btn=>{
+      btn.addEventListener("click", () => {
+        const [img] = currentImages.splice(Number(btn.dataset.i), 1);
+        currentImages.unshift(img);
+        renderGalleryEdit();
+      });
+    });
+  }
 
   function openForm(product){
     editingProduct = product || null;
@@ -492,18 +765,15 @@
     fieldImage.value = "";
     fieldName.value = product?.name || "";
     fieldBrand.value = product?.brand || "";
-    fieldCategory.value = product?.category || "tenis";
+    fieldCategory.value = product?.category || (categories[0]?.slug || "");
     fieldPrice.value = product?.price ?? "";
     fieldBadge.value = product?.badge || "";
     fieldSizes.value = (product?.sizes || []).join(", ");
     fieldStock.value = (product?.stock === null || product?.stock === undefined) ? "" : product.stock;
     fieldDesc.value = product?.description || "";
-    if(product?.image_url){
-      imgPreview.src = product.image_url;
-      imgPreview.classList.add("show");
-    }else{
-      imgPreview.classList.remove("show");
-    }
+    const existingImages = (product?.images && product.images.length) ? product.images : (product?.image_url ? [product.image_url] : []);
+    currentImages = existingImages.map(url => ({ url, file: null }));
+    renderGalleryEdit();
     formOverlay.classList.add("open");
   }
 
@@ -516,10 +786,11 @@
   formOverlay.addEventListener("click", e => { if(e.target === formOverlay) closeForm(); });
 
   fieldImage.addEventListener("change", () => {
-    const file = fieldImage.files[0];
-    if(!file) return;
-    imgPreview.src = URL.createObjectURL(file);
-    imgPreview.classList.add("show");
+    Array.from(fieldImage.files).forEach(file => {
+      currentImages.push({ url: URL.createObjectURL(file), file });
+    });
+    fieldImage.value = "";
+    renderGalleryEdit();
   });
 
   async function uploadImage(file){
@@ -545,9 +816,10 @@
     formMsg.textContent = "Guardando…";
 
     try{
-      let image_url = editingProduct?.image_url || null;
-      const file = fieldImage.files[0];
-      if(file) image_url = await uploadImage(file);
+      const imageUrls = [];
+      for(const img of currentImages){
+        imageUrls.push(img.file ? await uploadImage(img.file) : img.url);
+      }
 
       const payload = {
         name, brand,
@@ -558,7 +830,8 @@
         sizes: fieldSizes.value.split(",").map(s => s.trim()).filter(Boolean),
         stock: fieldStock.value.trim() === "" ? null : Number(fieldStock.value),
         description: fieldDesc.value.trim(),
-        image_url,
+        image_url: imageUrls[0] || null,
+        images: imageUrls,
       };
 
       const { error } = editingProduct
@@ -814,7 +1087,7 @@
     });
   });
 
-  /* ---------- Testimonios ---------- */
+  /* ---------- Referencias ---------- */
   const testimonialsBody = document.getElementById("testimonialsBody");
   const testimonialCount = document.getElementById("testimonialCount");
   const testimonialsEmptyState = document.getElementById("testimonialsEmptyState");
@@ -829,7 +1102,7 @@
       .select("*")
       .order("sort_order", { ascending: true });
     if(error){
-      testimonialCount.textContent = "No se pudieron cargar los testimonios.";
+      testimonialCount.textContent = "No se pudieron cargar las referencias.";
       return;
     }
     testimonials = data || [];
@@ -837,7 +1110,7 @@
   }
 
   function renderTestimonials(){
-    testimonialCount.textContent = `${testimonials.length} testimonio(s)`;
+    testimonialCount.textContent = `${testimonials.length} referencia(s)`;
     testimonialsTable.style.display = testimonials.length ? "table" : "none";
     testimonialsEmptyState.style.display = testimonials.length ? "none" : "block";
     testimonialsBody.innerHTML = testimonials.map(t => `
@@ -863,7 +1136,7 @@
   }
 
   async function deleteTestimonial(id){
-    if(!confirm("¿Eliminar este testimonio?")) return;
+    if(!confirm("¿Eliminar esta referencia?")) return;
     await supabase.from("testimonials").delete().eq("id", id);
     await loadTestimonialsAdmin();
   }
@@ -877,7 +1150,7 @@
 
   function openTestimonialForm(testimonial){
     editingTestimonial = testimonial || null;
-    testimonialFormTitle.textContent = testimonial ? "Editar testimonio" : "Nuevo testimonio";
+    testimonialFormTitle.textContent = testimonial ? "Editar referencia" : "Nueva referencia";
     testimonialFormMsg.textContent = "";
     testimonialFormMsg.className = "";
     testimonialFieldName.value = testimonial?.author_name || "";
