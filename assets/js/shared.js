@@ -114,3 +114,16 @@ function starsHtml(rating){
   const full = Math.round(rating);
   return Array.from({length:5}, (_,i) => i < full ? "★" : "☆").join("");
 }
+
+// Testimonios: sin Supabase configurado, o sin testimonios activos, regresa [] (la sección se oculta).
+async function loadActiveTestimonials(){
+  const client = getSupabaseClient();
+  if(!client) return [];
+  const { data, error } = await client
+    .from("testimonials")
+    .select("*")
+    .eq("active", true)
+    .order("sort_order", { ascending: true });
+  if(error || !data) return [];
+  return data;
+}

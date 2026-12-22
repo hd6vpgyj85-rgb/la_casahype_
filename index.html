@@ -312,6 +312,16 @@
   .why-item h4{font-size:16px;font-weight:700;margin-bottom:8px;}
   .why-item p{font-size:13px;color:var(--muted);line-height:1.6;}
 
+  /* ---------- Testimonials ---------- */
+  .testimonials-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;}
+  .testimonial-card{
+    background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
+    padding:28px 24px;
+  }
+  .testimonial-card .quote-ic{color:var(--accent);font-size:30px;margin-bottom:14px;display:block;}
+  .testimonial-card p{font-size:14px;color:var(--text);line-height:1.7;margin-bottom:16px;}
+  .testimonial-card .author{font-size:13px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.5px;}
+
   /* ---------- Locations ---------- */
   .loc-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:22px;}
   .loc-card{
@@ -493,6 +503,7 @@
   @media(max-width:1020px){
     .grid{grid-template-columns:repeat(3,1fr);}
     .why{grid-template-columns:repeat(2,1fr);}
+    .testimonials-grid{grid-template-columns:1fr;}
     .foot-grid{grid-template-columns:1fr 1fr;}
   }
   @media(max-width:860px){
@@ -655,6 +666,18 @@
         <p>Hablas con una persona real por WhatsApp, no con un bot.</p>
       </div>
     </div>
+  </div>
+</section>
+
+<section class="section" id="testimonialsSection" style="display:none;">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div>
+        <span class="tag">Clientes reales</span>
+        <h2>Lo que dicen nuestros clientes</h2>
+      </div>
+    </div>
+    <div class="testimonials-grid" id="testimonialsGrid"></div>
   </div>
 </section>
 
@@ -868,6 +891,20 @@
     COUPONS = await loadActiveCoupons();
   }
 
+  async function loadTestimonials(){
+    const testimonials = await loadActiveTestimonials();
+    if(!testimonials.length) return;
+    document.getElementById("testimonialsSection").style.display = "block";
+    document.getElementById("testimonialsGrid").innerHTML = testimonials.map(t => `
+      <div class="testimonial-card reveal">
+        <span class="material-symbols-outlined quote-ic">format_quote</span>
+        <p>${t.comment}</p>
+        <div class="author">${t.author_name}</div>
+      </div>
+    `).join("");
+    revealObserve(document.querySelectorAll("#testimonialsGrid .reveal"));
+  }
+
   /* ---------- Scroll reveal ---------- */
   const io = new IntersectionObserver((entries)=>{
     entries.forEach(entry=>{
@@ -952,6 +989,7 @@
 
   loadProducts().then(renderGrid);
   loadCoupons();
+  loadTestimonials();
 
   /* ---------- Modal de producto ---------- */
   const overlay = document.getElementById("overlay");

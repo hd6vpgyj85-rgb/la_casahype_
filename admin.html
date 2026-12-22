@@ -205,6 +205,24 @@
       <tbody id="reviewsBody"></tbody>
     </table>
     <div class="empty-state" id="reviewsEmptyState" style="display:none;">No hay reseñas en este filtro.</div>
+
+    <div class="panel-head" style="margin-top:56px;">
+      <div>
+        <h2>Testimonios</h2>
+        <p id="testimonialCount">Cargando testimonios…</p>
+      </div>
+      <button class="btn btn-primary" id="newTestimonialBtn">
+        <span class="material-symbols-outlined">add</span> Nuevo testimonio
+      </button>
+    </div>
+
+    <table class="ptable" id="testimonialsTable">
+      <thead>
+        <tr><th>Cliente</th><th>Comentario</th><th>Estado</th><th></th></tr>
+      </thead>
+      <tbody id="testimonialsBody"></tbody>
+    </table>
+    <div class="empty-state" id="testimonialsEmptyState" style="display:none;">Todavía no hay testimonios. Crea el primero con "Nuevo testimonio".</div>
   </div>
 </div>
 
@@ -305,6 +323,29 @@
   </div>
 </div>
 
+<div class="overlay" id="testimonialFormOverlay">
+  <div class="pmodal">
+    <h3 id="testimonialFormTitle">Nuevo testimonio</h3>
+    <div class="field">
+      <label>Nombre del cliente</label>
+      <input type="text" id="testimonialFieldName" placeholder="Ej. Jorge R.">
+    </div>
+    <div class="field">
+      <label>Comentario</label>
+      <textarea id="testimonialFieldComment" rows="3" placeholder="Lo que dijo el cliente..."></textarea>
+    </div>
+    <div class="field" style="display:flex;align-items:center;gap:10px;">
+      <input type="checkbox" id="testimonialFieldActive" style="width:auto;" checked>
+      <label style="margin:0;">Activo (visible en la página principal)</label>
+    </div>
+    <div id="testimonialFormMsg"></div>
+    <div class="form-actions">
+      <button class="btn btn-ghost" id="testimonialFormCancelBtn">Cancelar</button>
+      <button class="btn btn-primary" id="testimonialFormSaveBtn">Guardar</button>
+    </div>
+  </div>
+</div>
+
 <script>
   if(!window.SUPABASE_URL || !window.SUPABASE_ANON_KEY){
     document.body.innerHTML = `
@@ -334,6 +375,7 @@
       await loadProducts();
       await loadCouponsAdmin();
       await loadReviewsAdmin();
+      await loadTestimonialsAdmin();
     }else{
       loginScreen.style.display = "flex";
       adminScreen.style.display = "none";
@@ -770,6 +812,123 @@
       reviewFilter = btn.dataset.filter;
       renderReviews();
     });
+  });
+
+  /* ---------- Testimonios ---------- */
+  const testimonialsBody = document.getElementById("testimonialsBody");
+  const testimonialCount = document.getElementById("testimonialCount");
+  const testimonialsEmptyState = document.getElementById("testimonialsEmptyState");
+  const testimonialsTable = document.getElementById("testimonialsTable");
+
+  let testimonials = [];
+  let editingTestimonial = null;
+
+  async function loadTestimonialsAdmin(){
+    const { data, error } = await supabase
+      .from("testimonials")
+      .select("*")
+      .order("sort_order", { ascending: true });
+    if(error){
+      testimonialCount.textContent = "No se pudieron cargar los testimonios.";
+      return;
+    }
+    testimonials = data || [];
+    renderTestimonials();
+  }
+
+  function renderTestimonials(){
+    testimonialCount.textContent = `${testimonials.length} testimonio(s)`;
+    testimonialsTable.style.display = testimonials.length ? "table" : "none";
+    testimonialsEmptyState.style.display = testimonials.length ? "none" : "block";
+    testimonialsBody.innerHTML = testimonials.map(t => `
+      <tr>
+        <td><b>${t.author_name}</b></td>
+        <td class="review-comment">${t.comment}</td>
+        <td>${t.active
+          ? `<span style="color:#4ade80;font-weight:700;">Activo</span>`
+          : `<span style="color:var(--muted);">Inactivo</span>`}</td>
+        <td style="white-space:nowrap;">
+          <button class="icon-btn" data-edit-testimonial="${t.id}" title="Editar"><span class="material-symbols-outlined">edit</span></button>
+          <button class="icon-btn" data-delete-testimonial="${t.id}" title="Eliminar"><span class="material-symbols-outlined">delete</span></button>
+        </td>
+      </tr>
+    `).join("");
+
+    testimonialsBody.querySelectorAll("[data-edit-testimonial]").forEach(btn=>{
+      btn.addEventListener("click", () => openTestimonialForm(testimonials.find(t => t.id === btn.dataset.editTestimonial)));
+    });
+    testimonialsBody.querySelectorAll("[data-delete-testimonial]").forEach(btn=>{
+      btn.addEventListener("click", () => deleteTestimonial(btn.dataset.deleteTestimonial));
+    });
+  }
+
+  async function deleteTestimonial(id){
+    if(!confirm("¿Eliminar este testimonio?")) return;
+    await supabase.from("testimonials").delete().eq("id", id);
+    await loadTestimonialsAdmin();
+  }
+
+  const testimonialFormOverlay = document.getElementById("testimonialFormOverlay");
+  const testimonialFormTitle = document.getElementById("testimonialFormTitle");
+  const testimonialFormMsg = document.getElementById("testimonialFormMsg");
+  const testimonialFieldName = document.getElementById("testimonialFieldName");
+  const testimonialFieldComment = document.getElementById("testimonialFieldComment");
+  const testimonialFieldActive = document.getElementById("testimonialFieldActive");
+
+  function openTestimonialForm(testimonial){
+    editingTestimonial = testimonial || null;
+    testimonialFormTitle.textContent = testimonial ? "Editar testimonio" : "Nuevo testimonio";
+    testimonialFormMsg.textContent = "";
+    testimonialFormMsg.className = "";
+    testimonialFieldName.value = testimonial?.author_name || "";
+    testimonialFieldComment.value = testimonial?.comment || "";
+    testimonialFieldActive.checked = testimonial ? !!testimonial.active : true;
+    testimonialFormOverlay.classList.add("open");
+  }
+
+  function closeTestimonialForm(){
+    testimonialFormOverlay.classList.remove("open");
+  }
+
+  document.getElementById("newTestimonialBtn").addEventListener("click", () => openTestimonialForm(null));
+  document.getElementById("testimonialFormCancelBtn").addEventListener("click", closeTestimonialForm);
+  testimonialFormOverlay.addEventListener("click", e => { if(e.target === testimonialFormOverlay) closeTestimonialForm(); });
+
+  document.getElementById("testimonialFormSaveBtn").addEventListener("click", async () => {
+    testimonialFormMsg.textContent = "";
+    testimonialFormMsg.className = "";
+
+    const authorName = testimonialFieldName.value.trim();
+    const comment = testimonialFieldComment.value.trim();
+    if(!authorName || !comment){
+      testimonialFormMsg.textContent = "Nombre y comentario son obligatorios.";
+      testimonialFormMsg.className = "error";
+      return;
+    }
+
+    testimonialFormMsg.textContent = "Guardando…";
+
+    try{
+      const payload = {
+        author_name: authorName,
+        comment,
+        active: testimonialFieldActive.checked,
+      };
+
+      const { error } = editingTestimonial
+        ? await supabase.from("testimonials").update(payload).eq("id", editingTestimonial.id)
+        : await supabase.from("testimonials").insert({ ...payload, sort_order: testimonials.length });
+
+      if(error) throw error;
+
+      testimonialFormMsg.textContent = "Guardado.";
+      testimonialFormMsg.className = "ok";
+      await loadTestimonialsAdmin();
+      closeTestimonialForm();
+    }catch(err){
+      testimonialFormMsg.textContent = "Error al guardar: " + err.message;
+      testimonialFormMsg.className = "error";
+    }
   });
 </script>
 </body>

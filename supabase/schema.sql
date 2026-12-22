@@ -76,6 +76,26 @@ create policy "Administradores gestionan todas las reseñas"
   using (auth.role() = 'authenticated')
   with check (auth.role() = 'authenticated');
 
+create table if not exists testimonials (
+  id uuid primary key default gen_random_uuid(),
+  author_name text not null,
+  comment text not null,
+  active boolean not null default true,
+  sort_order integer not null default 0,
+  created_at timestamptz not null default now()
+);
+
+alter table testimonials enable row level security;
+
+create policy "Lectura pública de testimonios"
+  on testimonials for select
+  using (true);
+
+create policy "Escritura solo administradores (testimonios)"
+  on testimonials for all
+  using (auth.role() = 'authenticated')
+  with check (auth.role() = 'authenticated');
+
 -- Bucket de almacenamiento para fotos de productos
 insert into storage.buckets (id, name, public)
 values ('product-images', 'product-images', true)
