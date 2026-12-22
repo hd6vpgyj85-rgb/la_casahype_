@@ -6,6 +6,7 @@ create extension if not exists pgcrypto;
 create table if not exists products (
   id uuid primary key default gen_random_uuid(),
   name text not null,
+  slug text not null unique,
   brand text not null,
   category text not null check (category in ('tenis','polos','shorts','gorras')),
   price integer not null check (price >= 0),
