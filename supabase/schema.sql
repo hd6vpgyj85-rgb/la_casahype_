@@ -3,17 +3,43 @@
 
 create extension if not exists pgcrypto;
 
+create table if not exists categories (
+  id uuid primary key default gen_random_uuid(),
+  name text not null,
+  slug text not null unique,
+  sort_order integer not null default 0,
+  created_at timestamptz not null default now()
+);
+
+alter table categories enable row level security;
+
+create policy "Lectura pública de categorías"
+  on categories for select
+  using (true);
+
+create policy "Escritura solo administradores (categorías)"
+  on categories for all
+  using (auth.role() = 'authenticated')
+  with check (auth.role() = 'authenticated');
+
+insert into categories (name, slug, sort_order) values
+  ('Tenis', 'tenis', 1),
+  ('Shorts', 'shorts', 2),
+  ('Gorras', 'gorras', 3)
+on conflict (slug) do nothing;
+
 create table if not exists products (
   id uuid primary key default gen_random_uuid(),
   name text not null,
   slug text not null unique,
   brand text not null,
-  category text not null check (category in ('tenis','polos','shorts','gorras')),
+  category text not null,
   price integer not null check (price >= 0),
   badge text,
   sizes text[] not null default '{}',
   description text not null default '',
   image_url text,
+  images text[] not null default '{}',
   stock integer,
   sort_order integer not null default 0,
   created_at timestamptz not null default now()
