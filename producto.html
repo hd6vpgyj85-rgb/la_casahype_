@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Producto | La Casa Hype</title>
+<meta name="description" content="Sneakers y streetwear en Tuxtla Gutiérrez, Chiapas. Haz tu pedido directo por WhatsApp.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&display=block" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="assets/js/supabase-config.js"></script>
+<script src="assets/js/shared.js"></script>
+<style>
+  :root{
+    --bg: #0a0a0a;
+    --bg-soft: #121212;
+    --card: #161616;
+    --border: #262626;
+    --text: #f2f2f0;
+    --muted: #9a9a95;
+    --accent: #ff6a1a;
+    --accent-2: #ffb27a;
+    --accent-ink: #0a0a0a;
+    --radius: 14px;
+    --maxw: 1180px;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Inter', 'Helvetica Neue', Arial, sans-serif;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  body.scroll-locked{position:fixed;left:0;right:0;width:100%;overflow-y:scroll;}
+  .display{
+    font-family:'Anton', 'Helvetica Neue', Arial, sans-serif;
+    font-weight:400;text-transform:uppercase;letter-spacing:.5px;
+  }
+  .material-symbols-outlined{
+    font-family:'Material Symbols Outlined';
+    font-weight:normal;font-style:normal;font-size:20px;line-height:1;
+    letter-spacing:normal;text-transform:none;display:inline-block;
+    white-space:nowrap;word-wrap:normal;direction:ltr;
+    -webkit-font-smoothing:antialiased;vertical-align:middle;
+  }
+  .icon-wa{width:20px;height:20px;flex-shrink:0;fill:currentColor;vertical-align:middle;}
+  img{display:block;max-width:100%;}
+  a{color:inherit;text-decoration:none;}
+  button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit;}
+  .wrap{max-width:var(--maxw);margin:0 auto;padding:0 24px;}
+
+  html{scrollbar-color:var(--accent) var(--bg);scrollbar-width:thin;}
+  ::-webkit-scrollbar{width:10px;height:10px;}
+  ::-webkit-scrollbar-track{background:var(--bg);}
+  ::-webkit-scrollbar-thumb{background:var(--accent);border-radius:999px;border:2px solid var(--bg);}
+  ::-webkit-scrollbar-thumb:hover{background:var(--accent-2);}
+
+  /* ---------- Header (igual que index.html) ---------- */
+  header{
+    position:fixed;top:0;left:0;right:0;z-index:500;
+    background:rgba(10,10,10,.85);backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--border);
+  }
+  .nav{
+    max-width:var(--maxw);margin:0 auto;padding:16px 24px;
+    display:flex;align-items:center;justify-content:space-between;
+  }
+  .logo{
+    font-family:'Anton', 'Helvetica Neue', Arial, sans-serif;
+    font-size:21px;font-weight:400;letter-spacing:.5px;text-transform:uppercase;
+    display:flex;align-items:center;gap:8px;transition:transform .25s ease;
+  }
+  .logo:hover{transform:scale(1.04);}
+  .logo span{color:var(--accent);}
+  .nav-links{display:flex;gap:32px;font-size:14px;font-weight:600;}
+  .nav-links a{opacity:.8;transition:opacity .2s;cursor:pointer;position:relative;padding-bottom:3px;}
+  .nav-links a::after{
+    content:'';position:absolute;left:0;bottom:0;width:0;height:2px;
+    background:var(--accent);transition:width .25s ease;
+  }
+  .nav-links a:hover{opacity:1;}
+  .nav-links a:hover::after{width:100%;}
+  .nav-cta{
+    display:flex;align-items:center;gap:8px;
+    background:var(--accent);color:var(--accent-ink);
+    padding:10px 18px;border-radius:999px;font-size:13px;font-weight:700;
+  }
+  .nav-cta .icon-wa{width:18px;height:18px;}
+  .burger{display:none;width:26px;height:20px;position:relative;}
+  .burger span{position:absolute;left:0;right:0;height:2px;background:var(--text);transition:all .25s;}
+  .burger span:nth-child(1){top:0;}
+  .burger span:nth-child(2){top:9px;}
+  .burger span:nth-child(3){top:18px;}
+  .burger.open span:nth-child(1){transform:translateY(9px) rotate(45deg);}
+  .burger.open span:nth-child(2){opacity:0;}
+  .burger.open span:nth-child(3){transform:translateY(-9px) rotate(-45deg);}
+
+  .mobile-menu{
+    display:none;position:fixed;inset:0;top:64px;z-index:400;
+    background:#0a0a0a;padding:32px 24px;overflow-y:auto;
+  }
+  .mobile-menu.open{display:block;animation:menuIn .32s cubic-bezier(.2,.8,.2,1) both;}
+  @keyframes menuIn{from{opacity:0;transform:translateY(-16px);}to{opacity:1;transform:translateY(0);}}
+  .mobile-menu a{
+    display:block;width:100%;text-align:left;padding:18px 0;font-size:22px;font-weight:700;
+    border-bottom:1px solid var(--border);cursor:pointer;
+  }
+  .mobile-menu.open > *{opacity:0;animation:menuItemIn .4s ease both;}
+  @keyframes menuItemIn{from{opacity:0;transform:translateX(-16px);}to{opacity:1;transform:translateX(0);}}
+  .mobile-menu.open > *:nth-child(1){animation-delay:.08s;}
+  .mobile-menu.open > *:nth-child(2){animation-delay:.14s;}
+  .mobile-menu.open > *:nth-child(3){animation-delay:.2s;}
+  .mobile-menu.open > *:nth-child(4){animation-delay:.26s;}
+  .mobile-menu .nav-cta{display:flex;justify-content:center;margin-top:28px;}
+
+  @media(max-width:860px){
+    .nav-links{display:none;}
+    .nav-cta{display:none;}
+    .burger{display:block;}
+  }
+
+  /* ---------- Página de producto ---------- */
+  .product-page{padding:140px 0 100px;}
+  .back-link{
+    display:inline-flex;align-items:center;gap:6px;color:var(--muted);
+    font-size:14px;font-weight:600;margin-bottom:32px;transition:color .2s;
+  }
+  .back-link:hover{color:var(--accent);}
+  .product-grid{display:grid;grid-template-columns:1fr 1fr;gap:54px;align-items:start;}
+  .product-media{
+    aspect-ratio:1/1;border-radius:20px;overflow:hidden;background:#1a1a1a;position:relative;
+  }
+  .product-media img{width:100%;height:100%;object-fit:cover;cursor:zoom-in;}
+  .product-info .brand{
+    font-size:13px;color:var(--accent);font-weight:700;text-transform:uppercase;
+    letter-spacing:1px;margin-bottom:8px;display:block;
+  }
+  .product-info h1{
+    font-family:'Anton', 'Helvetica Neue', Arial, sans-serif;
+    font-size:clamp(28px,3.4vw,40px);font-weight:400;letter-spacing:.3px;
+    text-transform:uppercase;margin-bottom:14px;line-height:1.1;
+  }
+  .product-info .price{font-size:26px;font-weight:800;margin-bottom:22px;}
+  .product-info .desc{color:var(--muted);font-size:15px;line-height:1.75;margin-bottom:26px;}
+
+  .modal-trust{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:28px;}
+  .modal-trust div{
+    display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--muted);
+    background:var(--bg-soft);border:1px solid var(--border);border-radius:10px;padding:10px 12px;
+  }
+  .modal-trust .material-symbols-outlined{font-size:17px;color:var(--accent);flex-shrink:0;}
+
+  .field-label{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:12px;}
+  .sizes{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:26px;}
+  .size-btn{
+    width:52px;height:44px;border-radius:10px;border:1px solid var(--border);
+    font-size:13px;font-weight:700;transition:all .2s;background:transparent;color:var(--text);
+  }
+  .size-btn.active, .size-btn:hover{background:var(--text);color:var(--bg);border-color:var(--text);}
+  .qty-row{display:flex;align-items:center;gap:16px;margin-bottom:28px;}
+  .qty-btn{
+    width:38px;height:38px;border-radius:10px;border:1px solid var(--border);font-size:18px;font-weight:700;
+  }
+  .qty-row b{font-size:18px;min-width:20px;text-align:center;}
+  .btn:active, .qty-btn:active, .size-btn:active{transform:scale(.94);}
+  .product-order{
+    width:100%;background:#25D366;color:#fff;padding:17px;border-radius:14px;
+    font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:10px;
+  }
+  .product-order .icon-wa{width:20px;height:20px;}
+
+  .not-found{padding:200px 0;text-align:center;}
+  .not-found h1{font-family:'Anton','Helvetica Neue',Arial,sans-serif;text-transform:uppercase;font-size:28px;margin-bottom:14px;}
+  .not-found p{color:var(--muted);margin-bottom:24px;}
+  .btn{
+    display:inline-flex;align-items:center;gap:10px;
+    padding:14px 26px;border-radius:999px;font-weight:700;font-size:14px;
+    background:var(--accent);color:var(--accent-ink);
+  }
+
+  /* ---------- Relacionados (tarjetas iguales al catálogo) ---------- */
+  .related-section{margin-top:100px;}
+  .related-section h2{
+    font-family:'Anton', 'Helvetica Neue', Arial, sans-serif;
+    font-size:clamp(24px,3vw,32px);font-weight:400;letter-spacing:.5px;
+    text-transform:uppercase;margin-bottom:28px;
+  }
+  .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;}
+  .card{
+    background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
+    overflow:hidden;transition:transform .25s, border-color .25s;cursor:pointer;
+  }
+  .card:hover{transform:translateY(-6px);border-color:#3a3a3a;}
+  .card-media{aspect-ratio:1/1;position:relative;overflow:hidden;background:#1a1a1a;}
+  .card-media img{width:100%;height:100%;object-fit:cover;transition:transform .4s;}
+  .card:hover .card-media img{transform:scale(1.06);}
+  .card-media .badge{
+    position:absolute;top:12px;left:12px;background:var(--accent);color:var(--accent-ink);
+    font-size:10px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;
+    padding:5px 10px;border-radius:999px;
+  }
+  .card-body{padding:16px 18px 20px;}
+  .card-body .brand{font-size:11px;color:var(--muted);font-weight:700;letter-spacing:.5px;text-transform:uppercase;margin-bottom:4px;}
+  .card-body h3{font-size:15px;font-weight:700;margin-bottom:10px;line-height:1.3;min-height:38px;}
+  .card-foot{display:flex;align-items:center;justify-content:space-between;}
+  .price{font-size:17px;font-weight:800;}
+
+  /* ---------- Footer ---------- */
+  footer{border-top:1px solid var(--border);padding:60px 0 30px;background:var(--bg-soft);}
+  .foot-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:40px;margin-bottom:50px;}
+  .foot-brand .logo{margin-bottom:14px;}
+  .foot-brand p{color:var(--muted);font-size:14px;line-height:1.6;max-width:280px;}
+  .foot-col h5{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:1px;margin-bottom:18px;color:var(--muted);}
+  .foot-col a{display:block;font-size:14px;margin-bottom:12px;color:var(--text);opacity:.85;cursor:pointer;}
+  .foot-col a:hover{opacity:1;color:var(--accent);}
+  .foot-social{display:flex;gap:10px;margin-top:16px;}
+  .foot-social a{
+    width:38px;height:38px;border-radius:50%;border:1px solid var(--border);
+    display:flex;align-items:center;justify-content:center;transition:all .2s;
+  }
+  .foot-social a:hover{border-color:var(--accent);color:var(--accent);transform:translateY(-3px);}
+  .foot-bottom{
+    border-top:1px solid var(--border);padding-top:24px;
+    display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;
+    font-size:13px;color:var(--muted);
+  }
+
+  /* ---------- WhatsApp float ---------- */
+  .wa-float{
+    position:fixed;bottom:24px;right:24px;z-index:600;
+    width:60px;height:60px;border-radius:50%;background:#25D366;color:#fff;
+    display:flex;align-items:center;justify-content:center;
+    box-shadow:0 10px 30px rgba(37,211,102,.4);
+    animation:pulse 2.4s ease-in-out infinite;
+  }
+  .wa-float .icon-wa{width:30px;height:30px;}
+  @keyframes pulse{
+    0%,100%{box-shadow:0 10px 30px rgba(37,211,102,.4);}
+    50%{box-shadow:0 10px 30px rgba(37,211,102,.7), 0 0 0 10px rgba(37,211,102,.08);}
+  }
+
+  /* ---------- Lightbox ---------- */
+  .lightbox{
+    position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.92);
+    display:none;align-items:center;justify-content:center;padding:30px;
+  }
+  .lightbox.open{display:flex;}
+  .lightbox img{max-width:100%;max-height:90vh;border-radius:12px;object-fit:contain;}
+  .lightbox-close{
+    position:absolute;top:22px;right:22px;width:44px;height:44px;border-radius:50%;
+    background:rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;color:#fff;
+  }
+
+  @media(max-width:1020px){
+    .grid{grid-template-columns:repeat(3,1fr);}
+    .foot-grid{grid-template-columns:1fr 1fr;}
+  }
+  @media(max-width:860px){
+    .product-page{padding:112px 0 70px;}
+    .product-grid{grid-template-columns:1fr;gap:30px;}
+  }
+  @media(max-width:620px){
+    .grid{grid-template-columns:repeat(2,1fr);gap:14px;}
+    .card-media .badge{font-size:9px;padding:4px 8px;max-width:62%;}
+    .foot-grid{grid-template-columns:1fr;gap:30px;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="nav">
+    <a class="logo" href="index.html">LA CASA <span>HYPE</span></a>
+    <nav class="nav-links">
+      <a href="index.html#catalogo">Catálogo</a>
+      <a href="index.html#ubicaciones">Ubicaciones</a>
+      <a href="index.html#contacto">Contacto</a>
+    </nav>
+    <a class="nav-cta" id="navWa" href="#" target="_blank" rel="noopener">
+      <svg class="icon-wa" viewBox="0 0 24 24"><path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.86 9.86 0 0 0 12.04 2zm0 1.67c2.11 0 4.08.82 5.58 2.31a7.85 7.85 0 0 1 2.3 5.57c0 4.34-3.53 7.87-7.88 7.87h-.01a7.9 7.9 0 0 1-4.04-1.1l-.29-.17-3.12.82.83-3.04-.19-.31a7.86 7.86 0 0 1-1.21-4.2c0-4.34 3.54-7.87 7.88-7.87h.15zm-4.3 4.46c-.16 0-.42.06-.64.31-.22.25-.84.82-.84 2s.86 2.32.98 2.48c.12.16 1.67 2.6 4.12 3.56 2.03.8 2.44.64 2.88.6.44-.04 1.43-.58 1.63-1.15.2-.56.2-1.04.14-1.14-.06-.1-.22-.16-.46-.28-.24-.12-1.43-.7-1.65-.78-.22-.08-.38-.12-.54.12-.16.24-.62.78-.76.94-.14.16-.28.18-.52.06-.24-.12-1.01-.37-1.92-1.18-.71-.63-1.19-1.42-1.33-1.66-.14-.24-.02-.37.1-.49.11-.11.24-.28.36-.42.12-.14.16-.24.24-.4.08-.16.04-.3-.02-.42-.06-.12-.54-1.32-.75-1.8-.2-.48-.4-.4-.55-.41z"/></svg> Pedir por WhatsApp
+    </a>
+    <button class="burger" id="burgerBtn" aria-label="Menú"><span></span><span></span><span></span></button>
+  </div>
+</header>
+
+<div class="mobile-menu" id="mobileMenu">
+  <a href="index.html#catalogo">Catálogo</a>
+  <a href="index.html#ubicaciones">Ubicaciones</a>
+  <a href="index.html#contacto">Contacto</a>
+  <a class="nav-cta" id="navWaMobile" href="#" target="_blank" rel="noopener">Pedir por WhatsApp</a>
+</div>
+
+<main class="wrap product-page" id="productRoot">
+  <!-- Se llena por JS: detalle del producto o estado "no encontrado" -->
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <div class="logo">LA CASA <span>HYPE</span></div>
+        <p>Sneakers y streetwear en Tuxtla Gutiérrez, Chiapas. Pedidos directos por WhatsApp.</p>
+        <div class="foot-social">
+          <a href="https://instagram.com/la_casahype_" target="_blank" rel="noopener" aria-label="Instagram">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r="1.1" fill="currentColor" stroke="none"/></svg>
+          </a>
+          <a href="#" target="_blank" rel="noopener" aria-label="TikTok">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M14 2h2.3c.3 1.9 1.6 3.5 3.5 3.9v2.3c-1.3-.1-2.5-.5-3.6-1.3v6.4c0 3.1-2.5 5.7-5.7 5.7S4.8 16.5 4.8 13.4c0-2.9 2.1-5.3 4.9-5.6v2.4c-1.4.3-2.5 1.6-2.5 3.1 0 1.8 1.4 3.2 3.2 3.2s3.2-1.4 3.2-3.2V2z"/></svg>
+          </a>
+          <a id="footWa" href="#" target="_blank" rel="noopener" aria-label="WhatsApp">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor"><path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.86 9.86 0 0 0 12.04 2zm0 1.67c2.11 0 4.08.82 5.58 2.31a7.85 7.85 0 0 1 2.3 5.57c0 4.34-3.53 7.87-7.88 7.87h-.01a7.9 7.9 0 0 1-4.04-1.1l-.29-.17-3.12.82.83-3.04-.19-.31a7.86 7.86 0 0 1-1.21-4.2c0-4.34 3.54-7.87 7.88-7.87h.15zm-4.3 4.46c-.16 0-.42.06-.64.31-.22.25-.84.82-.84 2s.86 2.32.98 2.48c.12.16 1.67 2.6 4.12 3.56 2.03.8 2.44.64 2.88.6.44-.04 1.43-.58 1.63-1.15.2-.56.2-1.04.14-1.14-.06-.1-.22-.16-.46-.28-.24-.12-1.43-.7-1.65-.78-.22-.08-.38-.12-.54.12-.16.24-.62.78-.76.94-.14.16-.28.18-.52.06-.24-.12-1.01-.37-1.92-1.18-.71-.63-1.19-1.42-1.33-1.66-.14-.24-.02-.37.1-.49.11-.11.24-.28.36-.42.12-.14.16-.24.24-.4.08-.16.04-.3-.02-.42-.06-.12-.54-1.32-.75-1.8-.2-.48-.4-.4-.55-.41z"/></svg>
+          </a>
+        </div>
+      </div>
+      <div class="foot-col">
+        <h5>Catálogo</h5>
+        <a href="index.html#catalogo">Tenis</a>
+        <a href="index.html#catalogo">Polos</a>
+        <a href="index.html#catalogo">Shorts</a>
+        <a href="index.html#catalogo">Gorras</a>
+      </div>
+      <div class="foot-col">
+        <h5>Tiendas</h5>
+        <a href="index.html#ubicaciones">Sucursal Marimba</a>
+        <a href="index.html#ubicaciones">Sucursal Centro</a>
+      </div>
+      <div class="foot-col">
+        <h5>Contacto</h5>
+        <a href="tel:+529614071529">961 407 1529</a>
+        <a href="https://instagram.com/la_casahype_" target="_blank" rel="noopener">@la_casahype_</a>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 La Casa Hype. Todos los derechos reservados.</span>
+      <span>Tuxtla Gutiérrez, Chiapas</span>
+    </div>
+  </div>
+</footer>
+
+<a class="wa-float" id="floatWa" href="#" target="_blank" rel="noopener" aria-label="WhatsApp">
+  <svg class="icon-wa" viewBox="0 0 24 24"><path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.86 9.86 0 0 0 12.04 2zm0 1.67c2.11 0 4.08.82 5.58 2.31a7.85 7.85 0 0 1 2.3 5.57c0 4.34-3.53 7.87-7.88 7.87h-.01a7.9 7.9 0 0 1-4.04-1.1l-.29-.17-3.12.82.83-3.04-.19-.31a7.86 7.86 0 0 1-1.21-4.2c0-4.34 3.54-7.87 7.88-7.87h.15zm-4.3 4.46c-.16 0-.42.06-.64.31-.22.25-.84.82-.84 2s.86 2.32.98 2.48c.12.16 1.67 2.6 4.12 3.56 2.03.8 2.44.64 2.88.6.44-.04 1.43-.58 1.63-1.15.2-.56.2-1.04.14-1.14-.06-.1-.22-.16-.46-.28-.24-.12-1.43-.7-1.65-.78-.22-.08-.38-.12-.54.12-.16.24-.62.78-.76.94-.14.16-.28.18-.52.06-.24-.12-1.01-.37-1.92-1.18-.71-.63-1.19-1.42-1.33-1.66-.14-.24-.02-.37.1-.49.11-.11.24-.28.36-.42.12-.14.16-.24.24-.4.08-.16.04-.3-.02-.42-.06-.12-.54-1.32-.75-1.8-.2-.48-.4-.4-.55-.41z"/></svg>
+</a>
+
+<div class="lightbox" id="lightbox">
+  <button class="lightbox-close" id="lightboxClose"><span class="material-symbols-outlined">close</span></button>
+  <img id="lightboxImg" src="" alt="">
+</div>
+
+<script>
+  const WHATSAPP_NUMBER = "529614071529";
+
+  const FALLBACK_PRODUCTS = [
+    { id:1, name:"On Cloud Cloudtec Phase", brand:"On", cat:"tenis", price:3290, badge:"Exclusivo", sizes:["25","26","27","28"], desc:"Suela CloudTec en relieve, piel y mesh técnico en negro total. Pieza statement con acabado premium.", img:"assets/products/oncloud-loewe-1.jpg" },
+    { id:2, name:"On Cloud Sport White", brand:"On", cat:"tenis", price:2890, badge:"Nuevo", sizes:["24","25","26","27","28"], desc:"Malla técnica blanca con detalles negros, amortiguación CloudTec para uso diario.", img:"assets/products/polo-red-oncloud-set.jpg" },
+    { id:3, name:"On Cloud Pulse Grey", brand:"On", cat:"tenis", price:2950, badge:null, sizes:["24","25","26","27","28"], desc:"Colorway gris y blanco, diseño aerodinámico con suela ligera multicapa.", img:"assets/products/navy-set-closeup.jpg" },
+    { id:4, name:"Botines Dior Urban", brand:"Dior", cat:"tenis", price:3490, badge:"Exclusivo", sizes:["25","26","27","28"], desc:"Bota urbana con estampado monogram all-over y suela todo terreno.", img:"assets/products/grey-set-closeup.jpg" },
+    { id:5, name:"Polo Lacoste Red Stripe", brand:"Lacoste", cat:"polos", price:650, badge:"Top venta", sizes:["CH","M","G","XG"], desc:"Polo piqué rojo con franja gris y negra en manga, cuello contraste.", img:"assets/products/polo-red-full.jpg" },
+    { id:6, name:"Polo Lacoste Grey Tricolor", brand:"Lacoste", cat:"polos", price:650, badge:null, sizes:["CH","M","G","XG"], desc:"Polo gris jaspeado con cuello tricolor azul, blanco y rojo.", img:"assets/products/grey-polo-full.jpg" },
+    { id:7, name:"Polo Lacoste Navy Stripe", brand:"Lacoste", cat:"polos", price:650, badge:"Nuevo", sizes:["CH","M","G","XG"], desc:"Polo azul marino con vivos tricolor en cuello y mangas.", img:"assets/products/navy-polo-full.jpg" },
+    { id:8, name:"Gorra Flame Black", brand:"La Casa Hype", cat:"gorras", price:350, badge:"Exclusivo", sizes:["Única"], desc:"Gorra negra con bordado flame rojo estilo streetwear, ajuste snapback.", img:"assets/products/polo-red-oncloud-set.jpg" },
+    { id:9, name:"Gorra Honda Red", brand:"Honda", cat:"gorras", price:330, badge:null, sizes:["Única"], desc:"Gorra roja con bordado Honda, visera curva, ajuste snapback.", img:"assets/products/grey-set-closeup.jpg" },
+    { id:10, name:"Gorra Sky Blue Star", brand:"La Casa Hype", cat:"gorras", price:330, badge:"Nuevo", sizes:["Única"], desc:"Gorra celeste con bordado de estrella y visera dos tonos.", img:"assets/products/navy-set-closeup.jpg" },
+    { id:11, name:"Short Jordan Diamond Red", brand:"Jordan", cat:"shorts", price:450, badge:"Top venta", sizes:["CH","M","G","XG"], desc:"Estampado flame rojo y negro con detalle diamante Jumpman en las bolsas.", img:"assets/products/short-jordan-diamond-red.jpg" },
+    { id:12, name:"Short Jordan Flight Blue", brand:"Jordan", cat:"shorts", price:430, badge:"Nuevo", sizes:["CH","M","G","XG"], desc:"Azul rey con vivos blancos, malla ligera transpirable para entrenar o uso diario.", img:"assets/products/short-jordan-flight-blue.jpg" },
+    { id:13, name:"Short Jordan Tie-Dye Black", brand:"Jordan", cat:"shorts", price:460, badge:null, sizes:["CH","M","G","XG"], desc:"Efecto tie-dye blanco y negro con diamante Jumpman en las bolsas laterales.", img:"assets/products/short-jordan-tiedye-black.jpg" },
+    { id:14, name:"Short Jordan Tie-Dye Grey", brand:"Jordan", cat:"shorts", price:460, badge:null, sizes:["CH","M","G","XG"], desc:"Variante en gris degradado, mismo corte y bolsas con logo Jumpman.", img:"assets/products/short-jordan-tiedye-grey.jpg" },
+    { id:15, name:"Short Jordan Flame Yellow", brand:"Jordan", cat:"shorts", price:470, badge:"Exclusivo", sizes:["CH","M","G","XG"], desc:"Estampado flame amarillo y naranja, cordón a tono. Pieza llamativa para combinar en total black.", img:"assets/products/short-jordan-flame-yellow.jpg" },
+    { id:16, name:"Short Jordan Marble White", brand:"Jordan", cat:"shorts", price:450, badge:null, sizes:["CH","M","G","XG"], desc:"Estampado marmoleado blanco y negro, corte holgado clásico de cancha.", img:"assets/products/short-jordan-marble-white.jpg" },
+  ];
+
+  function waLink(text){
+    return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
+  }
+  const genericWaText = "Hola, vengo de la página de La Casa Hype. Me gustaría saber más sobre su catálogo.";
+  document.querySelectorAll("#navWa, #navWaMobile, #footWa, #floatWa").forEach(el=>{
+    el.href = waLink(genericWaText);
+  });
+
+  /* ---------- Mobile menu ---------- */
+  const burgerBtn = document.getElementById("burgerBtn");
+  const mobileMenu = document.getElementById("mobileMenu");
+  let scrollLockY = 0;
+  function lockScroll(){
+    if(document.body.classList.contains("scroll-locked")) return;
+    scrollLockY = window.scrollY || window.pageYOffset || 0;
+    document.body.style.top = (-scrollLockY) + "px";
+    document.body.classList.add("scroll-locked");
+  }
+  function unlockScroll(){
+    if(!mobileMenu.classList.contains("open")){
+      document.body.classList.remove("scroll-locked");
+      document.body.style.top = "";
+      window.scrollTo({top: scrollLockY, left: 0, behavior: "instant"});
+    }
+  }
+  burgerBtn.addEventListener("click", ()=>{
+    const willOpen = !mobileMenu.classList.contains("open");
+    burgerBtn.classList.toggle("open");
+    mobileMenu.classList.toggle("open");
+    if(willOpen) lockScroll(); else unlockScroll();
+  });
+  mobileMenu.querySelectorAll("a").forEach(a=>{
+    a.addEventListener("click", ()=>{
+      burgerBtn.classList.remove("open");
+      mobileMenu.classList.remove("open");
+      unlockScroll();
+    });
+  });
+
+  /* ---------- Lightbox ---------- */
+  const lightbox = document.getElementById("lightbox");
+  const lightboxImg = document.getElementById("lightboxImg");
+  function openLightbox(src, alt){
+    lightboxImg.src = src;
+    lightboxImg.alt = alt || "";
+    lightbox.classList.add("open");
+  }
+  function closeLightbox(){ lightbox.classList.remove("open"); }
+  document.getElementById("lightboxClose").addEventListener("click", closeLightbox);
+  lightbox.addEventListener("click", e=>{ if(e.target === lightbox) closeLightbox(); });
+  document.addEventListener("keydown", e=>{ if(e.key === "Escape") closeLightbox(); });
+
+  /* ---------- Carga y render del producto ---------- */
+  const root = document.getElementById("productRoot");
+  const slug = new URLSearchParams(location.search).get("slug");
+
+  function notFound(){
+    root.innerHTML = `
+      <div class="not-found">
+        <h1>No encontramos este producto</h1>
+        <p>Puede que ya no esté disponible o que el enlace esté incompleto.</p>
+        <a class="btn" href="index.html#catalogo">Ver catálogo completo</a>
+      </div>
+    `;
+  }
+
+  function renderProduct(product, related){
+    document.title = `${product.name} | La Casa Hype`;
+
+    root.innerHTML = `
+      <a class="back-link" href="index.html#catalogo">
+        <span class="material-symbols-outlined" style="font-size:16px;">arrow_back</span> Volver al catálogo
+      </a>
+      <div class="product-grid">
+        <div class="product-media" id="productMedia">
+          <img src="${product.img}" alt="${product.name}">
+        </div>
+        <div class="product-info">
+          <span class="brand">${product.brand}</span>
+          <h1>${product.name}</h1>
+          <div class="price">${money(product.price)}</div>
+          <p class="desc">${product.desc}</p>
+          <div class="modal-trust">
+            <div><span class="material-symbols-outlined">verified</span>Stock real</div>
+            <div><span class="material-symbols-outlined">location_on</span>2 ubicaciones</div>
+            <div><span class="material-symbols-outlined">local_shipping</span>Envíos locales</div>
+            <div><span class="material-symbols-outlined">support_agent</span>Atención directa</div>
+          </div>
+          <div id="sizesWrap">
+            <div class="field-label">Selecciona tu talla</div>
+            <div class="sizes" id="pSizes"></div>
+          </div>
+          <div class="field-label">Cantidad</div>
+          <div class="qty-row">
+            <button class="qty-btn" id="qtyMinus">−</button>
+            <b id="qtyVal">1</b>
+            <button class="qty-btn" id="qtyPlus">+</button>
+          </div>
+          <a href="#" target="_blank" rel="noopener" class="product-order" id="productOrder">
+            <svg class="icon-wa" viewBox="0 0 24 24"><path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.86 9.86 0 0 0 12.04 2zm0 1.67c2.11 0 4.08.82 5.58 2.31a7.85 7.85 0 0 1 2.3 5.57c0 4.34-3.53 7.87-7.88 7.87h-.01a7.9 7.9 0 0 1-4.04-1.1l-.29-.17-3.12.82.83-3.04-.19-.31a7.86 7.86 0 0 1-1.21-4.2c0-4.34 3.54-7.87 7.88-7.87h.15zm-4.3 4.46c-.16 0-.42.06-.64.31-.22.25-.84.82-.84 2s.86 2.32.98 2.48c.12.16 1.67 2.6 4.12 3.56 2.03.8 2.44.64 2.88.6.44-.04 1.43-.58 1.63-1.15.2-.56.2-1.04.14-1.14-.06-.1-.22-.16-.46-.28-.24-.12-1.43-.7-1.65-.78-.22-.08-.38-.12-.54.12-.16.24-.62.78-.76.94-.14.16-.28.18-.52.06-.24-.12-1.01-.37-1.92-1.18-.71-.63-1.19-1.42-1.33-1.66-.14-.24-.02-.37.1-.49.11-.11.24-.28.36-.42.12-.14.16-.24.24-.4.08-.16.04-.3-.02-.42-.06-.12-.54-1.32-.75-1.8-.2-.48-.4-.4-.55-.41z"/></svg> Pedir por WhatsApp
+          </a>
+        </div>
+      </div>
+      ${related.length ? `
+        <section class="related-section">
+          <h2>También te puede gustar</h2>
+          <div class="grid" id="relatedGrid"></div>
+        </section>
+      ` : ""}
+    `;
+
+    document.getElementById("productMedia").querySelector("img").addEventListener("click", e=>{
+      openLightbox(e.target.src, e.target.alt);
+    });
+
+    let qty = 1;
+    let size = product.sizes[0] || null;
+    const qtyVal = document.getElementById("qtyVal");
+    const pSizes = document.getElementById("pSizes");
+    const productOrder = document.getElementById("productOrder");
+
+    if(product.sizes.length){
+      pSizes.innerHTML = product.sizes.map((s,i)=>
+        `<button class="size-btn${i===0 ? ' active':''}" data-size="${s}">${s}</button>`
+      ).join("");
+      pSizes.querySelectorAll(".size-btn").forEach(btn=>{
+        btn.addEventListener("click", ()=>{
+          pSizes.querySelectorAll(".size-btn").forEach(b=>b.classList.remove("active"));
+          btn.classList.add("active");
+          size = btn.dataset.size;
+          updateOrderLink();
+        });
+      });
+    }else{
+      document.getElementById("sizesWrap").style.display = "none";
+    }
+
+    function updateOrderLink(){
+      const total = product.price * qty;
+      const msg = `Hola, quiero pedir:\n\n` +
+        `*${product.name}* (${product.brand})\n` +
+        (size ? `Talla: ${size}\n` : ``) +
+        `Cantidad: ${qty}\n` +
+        `Total: ${money(total)}\n\n` +
+        `¿Está disponible?`;
+      productOrder.href = waLink(msg);
+    }
+
+    document.getElementById("qtyMinus").addEventListener("click", ()=>{
+      if(qty > 1){ qty--; qtyVal.textContent = qty; updateOrderLink(); }
+    });
+    document.getElementById("qtyPlus").addEventListener("click", ()=>{
+      qty++; qtyVal.textContent = qty; updateOrderLink();
+    });
+    updateOrderLink();
+
+    if(related.length){
+      const relatedGrid = document.getElementById("relatedGrid");
+      relatedGrid.innerHTML = related.map(p => `
+        <a class="card" href="producto.html?slug=${encodeURIComponent(p.slug)}">
+          <div class="card-media">
+            ${p.badge ? `<span class="badge">${p.badge}</span>` : ""}
+            <img src="${p.img}" alt="${p.name}" loading="lazy">
+          </div>
+          <div class="card-body">
+            <div class="brand">${p.brand}</div>
+            <h3>${p.name}</h3>
+            <div class="card-foot">
+              <div class="price">${money(p.price)}</div>
+            </div>
+          </div>
+        </a>
+      `).join("");
+    }
+  }
+
+  (async () => {
+    if(!slug){ notFound(); return; }
+    const products = await loadAllProducts(FALLBACK_PRODUCTS);
+    const product = products.find(p => p.slug === slug);
+    if(!product){ notFound(); return; }
+    const related = products
+      .filter(p => p.cat === product.cat && p.slug !== product.slug)
+      .slice(0, 4);
+    renderProduct(product, related);
+  })();
+</script>
+</body>
+</html>

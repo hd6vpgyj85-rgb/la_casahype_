@@ -8,6 +8,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&display=block" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="assets/js/supabase-config.js"></script>
+<script src="assets/js/shared.js"></script>
 <style>
   :root{
     --bg:#0a0a0a; --bg-soft:#121212; --card:#161616; --border:#262626;
@@ -275,10 +276,6 @@
   const emptyState = document.getElementById("emptyState");
   const productsTable = document.getElementById("productsTable");
 
-  function money(n){
-    return Number(n).toLocaleString("es-MX", {style:"currency", currency:"MXN", maximumFractionDigits:0});
-  }
-
   let products = [];
 
   async function loadProducts(){
@@ -306,6 +303,7 @@
         <td>${money(p.price)}</td>
         <td>
           <div class="row-actions">
+            <a class="icon-btn" href="producto.html?slug=${encodeURIComponent(p.slug)}" target="_blank" rel="noopener" aria-label="Ver en el sitio"><span class="material-symbols-outlined">open_in_new</span></a>
             <button class="icon-btn edit-btn" aria-label="Editar"><span class="material-symbols-outlined">edit</span></button>
             <button class="icon-btn delete-btn" aria-label="Eliminar"><span class="material-symbols-outlined">delete</span></button>
           </div>
@@ -413,6 +411,7 @@
 
       const payload = {
         name, brand,
+        slug: slugify(name),
         category: fieldCategory.value,
         price,
         badge: fieldBadge.value.trim() || null,

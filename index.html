@@ -424,7 +424,9 @@
     font-family:'Anton', 'Helvetica Neue', Arial, sans-serif;
     font-size:26px;font-weight:400;margin-bottom:10px;letter-spacing:.3px;text-transform:uppercase;
   }
-  .modal .price{font-size:22px;margin-bottom:18px;}
+  .modal .price{font-size:22px;margin-bottom:10px;}
+  .modal-page-link{display:inline-block;font-size:12.5px;font-weight:700;color:var(--accent);margin-bottom:18px;}
+  .modal-page-link:hover{text-decoration:underline;}
   .modal .desc{color:var(--muted);font-size:14px;line-height:1.7;margin-bottom:22px;}
   .modal-trust{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:26px;}
   .modal-trust div{
@@ -731,6 +733,7 @@
     <span class="brand" id="modalBrand"></span>
     <h3 id="modalName"></h3>
     <div class="price" id="modalPrice"></div>
+    <a class="modal-page-link" id="modalPageLink" href="#" target="_blank" rel="noopener">Ver página de este producto ↗</a>
     <p class="desc" id="modalDesc"></p>
     <div class="modal-trust">
       <div><span class="material-symbols-outlined">verified</span>Stock real</div>
@@ -789,6 +792,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="assets/js/supabase-config.js"></script>
+<script src="assets/js/shared.js"></script>
 <script>
   const WHATSAPP_NUMBER = "529614071529";
 
@@ -813,26 +817,8 @@
 
   let PRODUCTS = FALLBACK_PRODUCTS;
 
-  const supabaseClient = (window.SUPABASE_URL && window.SUPABASE_ANON_KEY && window.supabase)
-    ? window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY)
-    : null;
-
   async function loadProducts(){
-    if(!supabaseClient) return;
-    const { data, error } = await supabaseClient
-      .from("products")
-      .select("*")
-      .order("sort_order", { ascending: true });
-    if(error || !data || !data.length) return;
-    PRODUCTS = data.map(p => ({
-      id: p.id, name: p.name, brand: p.brand, cat: p.category,
-      price: p.price, badge: p.badge, sizes: p.sizes || [],
-      desc: p.description, img: p.image_url
-    }));
-  }
-
-  function money(n){
-    return n.toLocaleString("es-MX", {style:"currency", currency:"MXN", maximumFractionDigits:0});
+    PRODUCTS = await loadAllProducts(FALLBACK_PRODUCTS);
   }
 
   /* ---------- Scroll reveal ---------- */
@@ -871,7 +857,7 @@
   function renderGrid(){
     const items = activeFilter === "todo" ? PRODUCTS : PRODUCTS.filter(p=>p.cat===activeFilter);
     grid.innerHTML = items.map(p => `
-      <div class="card reveal" data-id="${p.id}">
+      <div class="card reveal" data-id="${p.id}" data-slug="${p.slug}">
         <div class="card-media">
           ${p.badge ? `<span class="badge">${p.badge}</span>` : ""}
           <span class="cat">${p.cat}</span>
@@ -917,6 +903,7 @@
   const modalBrand = document.getElementById("modalBrand");
   const modalName = document.getElementById("modalName");
   const modalPrice = document.getElementById("modalPrice");
+  const modalPageLink = document.getElementById("modalPageLink");
   const modalDesc = document.getElementById("modalDesc");
   const modalSizes = document.getElementById("modalSizes");
   const modalOrder = document.getElementById("modalOrder");
@@ -950,6 +937,7 @@
     modalBrand.textContent = currentProduct.brand;
     modalName.textContent = currentProduct.name;
     modalPrice.textContent = money(currentProduct.price);
+    modalPageLink.href = `producto.html?slug=${encodeURIComponent(currentProduct.slug)}`;
     modalDesc.textContent = currentProduct.desc;
 
     modalSizes.innerHTML = currentProduct.sizes.map((s,i)=>
