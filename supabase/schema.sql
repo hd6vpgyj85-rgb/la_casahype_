@@ -30,6 +30,27 @@ create policy "Escritura solo administradores"
   using (auth.role() = 'authenticated')
   with check (auth.role() = 'authenticated');
 
+create table if not exists coupons (
+  id uuid primary key default gen_random_uuid(),
+  code text not null unique,
+  type text not null check (type in ('percent','fixed')),
+  value integer not null check (value > 0),
+  active boolean not null default true,
+  expires_at timestamptz,
+  created_at timestamptz not null default now()
+);
+
+alter table coupons enable row level security;
+
+create policy "Lectura pública de cupones"
+  on coupons for select
+  using (true);
+
+create policy "Escritura solo administradores (cupones)"
+  on coupons for all
+  using (auth.role() = 'authenticated')
+  with check (auth.role() = 'authenticated');
+
 -- Bucket de almacenamiento para fotos de productos
 insert into storage.buckets (id, name, public)
 values ('product-images', 'product-images', true)

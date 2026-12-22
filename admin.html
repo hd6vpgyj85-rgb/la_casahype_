@@ -162,6 +162,24 @@
       <tbody id="productsBody"></tbody>
     </table>
     <div class="empty-state" id="emptyState" style="display:none;">Todavía no hay productos. Crea el primero con "Nuevo producto".</div>
+
+    <div class="panel-head" style="margin-top:56px;">
+      <div>
+        <h2>Cupones</h2>
+        <p id="couponCount">Cargando cupones…</p>
+      </div>
+      <button class="btn btn-primary" id="newCouponBtn">
+        <span class="material-symbols-outlined">add</span> Nuevo cupón
+      </button>
+    </div>
+
+    <table class="ptable" id="couponsTable">
+      <thead>
+        <tr><th>Código</th><th>Descuento</th><th>Estado</th><th>Vence</th><th></th></tr>
+      </thead>
+      <tbody id="couponsBody"></tbody>
+    </table>
+    <div class="empty-state" id="couponsEmptyState" style="display:none;">Todavía no hay cupones. Crea el primero con "Nuevo cupón".</div>
   </div>
 </div>
 
@@ -224,6 +242,44 @@
   </div>
 </div>
 
+<div class="overlay" id="couponFormOverlay">
+  <div class="pmodal">
+    <h3 id="couponFormTitle">Nuevo cupón</h3>
+    <div class="form-row">
+      <div class="field">
+        <label>Código</label>
+        <input type="text" id="couponFieldCode" placeholder="VERANO10" style="text-transform:uppercase;">
+      </div>
+      <div class="field">
+        <label>Tipo</label>
+        <select id="couponFieldType">
+          <option value="percent">Porcentaje (%)</option>
+          <option value="fixed">Monto fijo (MXN)</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="field">
+        <label id="couponValueLabel">Valor (%)</label>
+        <input type="number" id="couponFieldValue" min="1" step="1">
+      </div>
+      <div class="field">
+        <label>Vence (opcional)</label>
+        <input type="date" id="couponFieldExpires">
+      </div>
+    </div>
+    <div class="field" style="display:flex;align-items:center;gap:10px;">
+      <input type="checkbox" id="couponFieldActive" style="width:auto;" checked>
+      <label style="margin:0;">Activo</label>
+    </div>
+    <div id="couponFormMsg"></div>
+    <div class="form-actions">
+      <button class="btn btn-ghost" id="couponFormCancelBtn">Cancelar</button>
+      <button class="btn btn-primary" id="couponFormSaveBtn">Guardar</button>
+    </div>
+  </div>
+</div>
+
 <script>
   if(!window.SUPABASE_URL || !window.SUPABASE_ANON_KEY){
     document.body.innerHTML = `
@@ -251,6 +307,7 @@
       loginScreen.style.display = "none";
       adminScreen.style.display = "block";
       await loadProducts();
+      await loadCouponsAdmin();
     }else{
       loginScreen.style.display = "flex";
       adminScreen.style.display = "none";
@@ -449,6 +506,158 @@
     }catch(err){
       formMsg.textContent = "Error al guardar: " + err.message;
       formMsg.className = "error";
+    }
+  });
+
+  /* ---------- Cupones ---------- */
+  const couponsBody = document.getElementById("couponsBody");
+  const couponCount = document.getElementById("couponCount");
+  const couponsEmptyState = document.getElementById("couponsEmptyState");
+  const couponsTable = document.getElementById("couponsTable");
+
+  let coupons = [];
+
+  async function loadCouponsAdmin(){
+    const { data, error } = await supabase
+      .from("coupons")
+      .select("*")
+      .order("created_at", { ascending:false });
+    if(error){
+      couponCount.textContent = "No se pudieron cargar los cupones.";
+      return;
+    }
+    coupons = data || [];
+    renderCoupons();
+  }
+
+  function couponDiscountCell(c){
+    return c.type === "percent" ? `${c.value}%` : money(c.value);
+  }
+
+  function couponStatusCell(c){
+    const expired = c.expires_at && new Date(c.expires_at) < new Date();
+    if(expired) return `<span style="color:var(--muted);">Vencido</span>`;
+    if(!c.active) return `<span style="color:var(--muted);">Inactivo</span>`;
+    return `<span style="color:#4ade80;font-weight:700;">Activo</span>`;
+  }
+
+  function renderCoupons(){
+    couponCount.textContent = `${coupons.length} cupón${coupons.length===1?"":"es"}`;
+    couponsEmptyState.style.display = coupons.length ? "none" : "block";
+    couponsTable.style.display = coupons.length ? "table" : "none";
+    couponsBody.innerHTML = coupons.map(c => `
+      <tr data-id="${c.id}">
+        <td><strong>${c.code}</strong></td>
+        <td>${couponDiscountCell(c)}</td>
+        <td>${couponStatusCell(c)}</td>
+        <td>${c.expires_at ? new Date(c.expires_at).toLocaleDateString("es-MX") : "—"}</td>
+        <td>
+          <div class="row-actions">
+            <button class="icon-btn coupon-edit-btn" aria-label="Editar"><span class="material-symbols-outlined">edit</span></button>
+            <button class="icon-btn coupon-delete-btn" aria-label="Eliminar"><span class="material-symbols-outlined">delete</span></button>
+          </div>
+        </td>
+      </tr>
+    `).join("");
+
+    couponsBody.querySelectorAll(".coupon-edit-btn").forEach(btn=>{
+      btn.addEventListener("click", () => {
+        const id = btn.closest("tr").dataset.id;
+        openCouponForm(coupons.find(c => c.id === id));
+      });
+    });
+    couponsBody.querySelectorAll(".coupon-delete-btn").forEach(btn=>{
+      btn.addEventListener("click", () => deleteCoupon(btn.closest("tr").dataset.id));
+    });
+  }
+
+  async function deleteCoupon(id){
+    if(!confirm("¿Eliminar este cupón? Esta acción no se puede deshacer.")) return;
+    const { error } = await supabase.from("coupons").delete().eq("id", id);
+    if(error){ alert("No se pudo eliminar: " + error.message); return; }
+    await loadCouponsAdmin();
+  }
+
+  const couponFormOverlay = document.getElementById("couponFormOverlay");
+  const couponFormTitle = document.getElementById("couponFormTitle");
+  const couponFormMsg = document.getElementById("couponFormMsg");
+  const couponFieldCode = document.getElementById("couponFieldCode");
+  const couponFieldType = document.getElementById("couponFieldType");
+  const couponFieldValue = document.getElementById("couponFieldValue");
+  const couponValueLabel = document.getElementById("couponValueLabel");
+  const couponFieldExpires = document.getElementById("couponFieldExpires");
+  const couponFieldActive = document.getElementById("couponFieldActive");
+
+  let editingCoupon = null;
+
+  function updateCouponValueLabel(){
+    couponValueLabel.textContent = couponFieldType.value === "percent" ? "Valor (%)" : "Valor (MXN)";
+  }
+  couponFieldType.addEventListener("change", updateCouponValueLabel);
+
+  function openCouponForm(coupon){
+    editingCoupon = coupon || null;
+    couponFormTitle.textContent = coupon ? "Editar cupón" : "Nuevo cupón";
+    couponFormMsg.textContent = "";
+    couponFormMsg.className = "";
+    couponFieldCode.value = coupon?.code || "";
+    couponFieldType.value = coupon?.type || "percent";
+    couponFieldValue.value = coupon?.value ?? "";
+    couponFieldExpires.value = coupon?.expires_at ? coupon.expires_at.slice(0,10) : "";
+    couponFieldActive.checked = coupon ? !!coupon.active : true;
+    updateCouponValueLabel();
+    couponFormOverlay.classList.add("open");
+  }
+
+  function closeCouponForm(){
+    couponFormOverlay.classList.remove("open");
+  }
+
+  document.getElementById("newCouponBtn").addEventListener("click", () => openCouponForm(null));
+  document.getElementById("couponFormCancelBtn").addEventListener("click", closeCouponForm);
+  couponFormOverlay.addEventListener("click", e => { if(e.target === couponFormOverlay) closeCouponForm(); });
+
+  document.getElementById("couponFormSaveBtn").addEventListener("click", async () => {
+    couponFormMsg.textContent = "";
+    couponFormMsg.className = "";
+
+    const code = couponFieldCode.value.trim().toUpperCase();
+    const value = Number(couponFieldValue.value);
+    if(!code || !value || value <= 0){
+      couponFormMsg.textContent = "Código y valor son obligatorios.";
+      couponFormMsg.className = "error";
+      return;
+    }
+    if(couponFieldType.value === "percent" && value > 100){
+      couponFormMsg.textContent = "Un porcentaje no puede ser mayor a 100.";
+      couponFormMsg.className = "error";
+      return;
+    }
+
+    couponFormMsg.textContent = "Guardando…";
+
+    try{
+      const payload = {
+        code,
+        type: couponFieldType.value,
+        value,
+        active: couponFieldActive.checked,
+        expires_at: couponFieldExpires.value ? new Date(couponFieldExpires.value).toISOString() : null,
+      };
+
+      const { error } = editingCoupon
+        ? await supabase.from("coupons").update(payload).eq("id", editingCoupon.id)
+        : await supabase.from("coupons").insert(payload);
+
+      if(error) throw error;
+
+      couponFormMsg.textContent = "Guardado.";
+      couponFormMsg.className = "ok";
+      await loadCouponsAdmin();
+      closeCouponForm();
+    }catch(err){
+      couponFormMsg.textContent = "Error al guardar: " + err.message;
+      couponFormMsg.className = "error";
     }
   });
 </script>

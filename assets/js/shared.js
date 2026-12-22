@@ -50,3 +50,29 @@ async function loadAllProducts(fallbackProducts){
   }
   return fallbackProducts.map(p => ({ ...p, slug: p.slug || slugify(p.name) }));
 }
+
+// Cupones: sin Supabase configurado, o sin cupones activos, regresa [] (la UI de cupón se oculta).
+async function loadActiveCoupons(){
+  const client = getSupabaseClient();
+  if(!client) return [];
+  const { data, error } = await client.from("coupons").select("*").eq("active", true);
+  if(error || !data) return [];
+  const now = new Date();
+  return data.filter(c => !c.expires_at || new Date(c.expires_at) >= now);
+}
+
+function findCoupon(coupons, code){
+  const needle = String(code || "").trim().toLowerCase();
+  if(!needle) return null;
+  return coupons.find(c => c.code.toLowerCase() === needle) || null;
+}
+
+function applyCouponToTotal(coupon, total){
+  if(!coupon) return total;
+  if(coupon.type === "percent") return Math.max(0, Math.round(total * (1 - coupon.value / 100)));
+  return Math.max(0, total - coupon.value);
+}
+
+function couponLabel(coupon){
+  return coupon.type === "percent" ? `${coupon.value}% de descuento` : `${money(coupon.value)} de descuento`;
+}
