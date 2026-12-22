@@ -71,6 +71,11 @@
   .panel-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:28px;flex-wrap:wrap;gap:14px;}
   .panel-head h2{font-family:'Anton','Helvetica Neue',Arial,sans-serif;font-size:26px;text-transform:uppercase;}
   .panel-head p{color:var(--muted);font-size:13.5px;margin-top:4px;}
+  .review-filters{display:flex;gap:8px;}
+  .filter-btn{background:var(--card);border:1px solid var(--border);color:var(--muted);border-radius:999px;padding:8px 16px;font-size:13px;font-weight:700;}
+  .filter-btn.active{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);}
+  .review-comment{max-width:280px;color:var(--muted);font-size:13px;line-height:1.5;}
+  .review-stars{color:var(--accent);letter-spacing:1px;}
 
   .ptable{width:100%;border-collapse:collapse;}
   .ptable th{
@@ -180,6 +185,26 @@
       <tbody id="couponsBody"></tbody>
     </table>
     <div class="empty-state" id="couponsEmptyState" style="display:none;">Todavía no hay cupones. Crea el primero con "Nuevo cupón".</div>
+
+    <div class="panel-head" style="margin-top:56px;">
+      <div>
+        <h2>Reseñas</h2>
+        <p id="reviewCount">Cargando reseñas…</p>
+      </div>
+      <div class="review-filters">
+        <button class="filter-btn active" data-filter="pending">Pendientes</button>
+        <button class="filter-btn" data-filter="approved">Aprobadas</button>
+        <button class="filter-btn" data-filter="all">Todas</button>
+      </div>
+    </div>
+
+    <table class="ptable" id="reviewsTable">
+      <thead>
+        <tr><th>Producto</th><th>Cliente</th><th>Estrellas</th><th>Comentario</th><th>Estado</th><th></th></tr>
+      </thead>
+      <tbody id="reviewsBody"></tbody>
+    </table>
+    <div class="empty-state" id="reviewsEmptyState" style="display:none;">No hay reseñas en este filtro.</div>
   </div>
 </div>
 
@@ -308,6 +333,7 @@
       adminScreen.style.display = "block";
       await loadProducts();
       await loadCouponsAdmin();
+      await loadReviewsAdmin();
     }else{
       loginScreen.style.display = "flex";
       adminScreen.style.display = "none";
@@ -659,6 +685,91 @@
       couponFormMsg.textContent = "Error al guardar: " + err.message;
       couponFormMsg.className = "error";
     }
+  });
+
+  /* ---------- Moderación de reseñas ---------- */
+  const reviewsBody = document.getElementById("reviewsBody");
+  const reviewCount = document.getElementById("reviewCount");
+  const reviewsEmptyState = document.getElementById("reviewsEmptyState");
+  const reviewsTable = document.getElementById("reviewsTable");
+
+  let reviews = [];
+  let reviewFilter = "pending";
+
+  async function loadReviewsAdmin(){
+    const { data, error } = await supabase
+      .from("reviews")
+      .select("*")
+      .order("created_at", { ascending: false });
+    if(error){
+      reviewCount.textContent = "No se pudieron cargar las reseñas.";
+      return;
+    }
+    reviews = data || [];
+    renderReviews();
+  }
+
+  function productNameFor(productId){
+    const p = products.find(p => p.id === productId);
+    return p ? p.name : "(producto eliminado)";
+  }
+
+  function renderReviews(){
+    const filtered = reviews.filter(r => {
+      if(reviewFilter === "pending") return !r.approved;
+      if(reviewFilter === "approved") return r.approved;
+      return true;
+    });
+    reviewCount.textContent = `${reviews.filter(r=>!r.approved).length} pendiente(s) de ${reviews.length} reseña(s)`;
+    reviewsTable.style.display = filtered.length ? "table" : "none";
+    reviewsEmptyState.style.display = filtered.length ? "none" : "block";
+    reviewsBody.innerHTML = filtered.map(r => `
+      <tr>
+        <td>${productNameFor(r.product_id)}</td>
+        <td>${r.author_name}</td>
+        <td class="review-stars">${starsHtml(r.rating)}</td>
+        <td class="review-comment">${r.comment}</td>
+        <td>${r.approved
+          ? `<span style="color:#4ade80;font-weight:700;">Aprobada</span>`
+          : `<span style="color:var(--accent);font-weight:700;">Pendiente</span>`}</td>
+        <td style="white-space:nowrap;">
+          ${r.approved
+            ? `<button class="icon-btn" data-reject="${r.id}" title="Ocultar"><span class="material-symbols-outlined">visibility_off</span></button>`
+            : `<button class="icon-btn" data-approve="${r.id}" title="Aprobar"><span class="material-symbols-outlined">check</span></button>`}
+          <button class="icon-btn" data-delete="${r.id}" title="Eliminar"><span class="material-symbols-outlined">delete</span></button>
+        </td>
+      </tr>
+    `).join("");
+
+    reviewsBody.querySelectorAll("[data-approve]").forEach(btn=>{
+      btn.addEventListener("click", () => setReviewApproval(btn.dataset.approve, true));
+    });
+    reviewsBody.querySelectorAll("[data-reject]").forEach(btn=>{
+      btn.addEventListener("click", () => setReviewApproval(btn.dataset.reject, false));
+    });
+    reviewsBody.querySelectorAll("[data-delete]").forEach(btn=>{
+      btn.addEventListener("click", () => deleteReview(btn.dataset.delete));
+    });
+  }
+
+  async function setReviewApproval(id, approved){
+    await supabase.from("reviews").update({ approved }).eq("id", id);
+    await loadReviewsAdmin();
+  }
+
+  async function deleteReview(id){
+    if(!confirm("¿Eliminar esta reseña?")) return;
+    await supabase.from("reviews").delete().eq("id", id);
+    await loadReviewsAdmin();
+  }
+
+  document.querySelectorAll(".filter-btn").forEach(btn=>{
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".filter-btn").forEach(b=>b.classList.remove("active"));
+      btn.classList.add("active");
+      reviewFilter = btn.dataset.filter;
+      renderReviews();
+    });
   });
 </script>
 </body>

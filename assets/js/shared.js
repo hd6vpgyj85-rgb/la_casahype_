@@ -76,3 +76,41 @@ function applyCouponToTotal(coupon, total){
 function couponLabel(coupon){
   return coupon.type === "percent" ? `${coupon.value}% de descuento` : `${money(coupon.value)} de descuento`;
 }
+
+// Reseñas: solo disponibles con Supabase configurado (requieren product_id real).
+async function loadApprovedReviews(productId){
+  const client = getSupabaseClient();
+  if(!client || !productId) return [];
+  const { data, error } = await client
+    .from("reviews")
+    .select("*")
+    .eq("product_id", productId)
+    .eq("approved", true)
+    .order("created_at", { ascending: false });
+  if(error || !data) return [];
+  return data;
+}
+
+async function submitReview(productId, authorName, rating, comment){
+  const client = getSupabaseClient();
+  if(!client) return { error: "Reseñas no disponibles por ahora." };
+  const { error } = await client.from("reviews").insert({
+    product_id: productId,
+    author_name: authorName,
+    rating: rating,
+    comment: comment,
+    approved: false,
+  });
+  return { error: error ? error.message : null };
+}
+
+function reviewStats(reviews){
+  if(!reviews.length) return { count: 0, avg: 0 };
+  const sum = reviews.reduce((acc, r) => acc + Number(r.rating), 0);
+  return { count: reviews.length, avg: sum / reviews.length };
+}
+
+function starsHtml(rating){
+  const full = Math.round(rating);
+  return Array.from({length:5}, (_,i) => i < full ? "★" : "☆").join("");
+}
