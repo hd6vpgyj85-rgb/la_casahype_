@@ -195,11 +195,23 @@
     width:100%;max-width:540px;background:var(--card);border:1px solid var(--border);
     border-radius:var(--radius);padding:30px;
   }
-  .pmodal h3{font-family:'Anton','Helvetica Neue',Arial,sans-serif;font-size:20px;text-transform:uppercase;margin-bottom:22px;}
+  .pmodal-eyebrow{color:var(--accent);font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px;}
+  .pmodal h3{font-family:'Anton','Helvetica Neue',Arial,sans-serif;font-size:24px;text-transform:uppercase;margin-bottom:22px;}
   .form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
   .form-actions{display:flex;gap:12px;margin-top:22px;}
   .form-actions .btn{flex:1;justify-content:center;}
-  .gallery-edit{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px;}
+  .photo-upload-row{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px;}
+  .photo-upload-tile{
+    width:76px;height:76px;border-radius:10px;flex-shrink:0;
+    border:2px dashed var(--border);background:var(--bg-soft);color:var(--muted);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+    font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.3px;text-align:center;
+    line-height:1.3;cursor:pointer;transition:border-color .2s,color .2s;
+  }
+  .photo-upload-tile .material-symbols-outlined{font-size:22px;}
+  .photo-upload-tile:hover{border-color:var(--accent);color:var(--accent);}
+  .gallery-edit{display:flex;flex-wrap:wrap;gap:10px;}
+  .gallery-edit .gallery-empty{display:none;}
   .gallery-thumb{position:relative;width:76px;height:76px;border-radius:10px;overflow:hidden;background:var(--bg-soft);border:2px solid transparent;flex-shrink:0;}
   .gallery-thumb.is-cover{border-color:var(--accent);}
   .gallery-thumb img{width:100%;height:100%;object-fit:cover;display:block;}
@@ -421,11 +433,18 @@
 
 <div class="overlay" id="formOverlay">
   <div class="pmodal">
+    <div class="pmodal-eyebrow">La Casa Hype</div>
     <h3 id="formTitle">Nuevo producto</h3>
     <div class="field">
       <label>Fotos del producto (la primera es la portada)</label>
-      <div class="gallery-edit" id="galleryEdit"></div>
-      <input type="file" id="fieldImage" accept="image/*" multiple>
+      <div class="photo-upload-row">
+        <button type="button" class="photo-upload-tile" id="photoUploadTile">
+          <span class="material-symbols-outlined">photo_camera</span>
+          <span>Agregar<br>fotos</span>
+        </button>
+        <div class="gallery-edit" id="galleryEdit"></div>
+      </div>
+      <input type="file" id="fieldImage" accept="image/*" multiple hidden>
     </div>
     <div class="form-row">
       <div class="field">
@@ -1000,6 +1019,8 @@
   document.getElementById("newProductBtn").addEventListener("click", () => openForm(null));
   document.getElementById("formCancelBtn").addEventListener("click", closeForm);
   formOverlay.addEventListener("click", e => { if(e.target === formOverlay) closeForm(); });
+
+  document.getElementById("photoUploadTile").addEventListener("click", () => fieldImage.click());
 
   fieldImage.addEventListener("change", () => {
     Array.from(fieldImage.files).forEach(file => {
