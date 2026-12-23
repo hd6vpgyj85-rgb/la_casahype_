@@ -138,3 +138,11 @@ create policy "Subida de imágenes solo administradores"
 create policy "Borrado de imágenes solo administradores"
   on storage.objects for delete
   using (bucket_id = 'product-images' and auth.role() = 'authenticated');
+
+-- Permisos base de Postgres (RLS no sustituye estos GRANT, solo los restringe más).
+grant usage on schema public to anon, authenticated;
+grant select, insert, update, delete on public.categories to anon, authenticated;
+grant select, insert, update, delete on public.products to anon, authenticated;
+grant select, insert, update, delete on public.coupons to anon, authenticated;
+grant select, insert, update, delete on public.reviews to anon, authenticated;
+grant select, insert, update, delete on public.testimonials to anon, authenticated;
