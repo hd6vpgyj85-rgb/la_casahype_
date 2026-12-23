@@ -442,7 +442,7 @@
     throw new Error("Supabase no configurado");
   }
 
-  const supabase = window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY);
+  const sb = window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY);
 
   const loginScreen = document.getElementById("loginScreen");
   const adminScreen = document.getElementById("adminScreen");
@@ -465,12 +465,12 @@
     }
   }
 
-  supabase.auth.onAuthStateChange((_event, session) => showForSession(session));
-  supabase.auth.getSession().then(({ data }) => showForSession(data.session));
+  sb.auth.onAuthStateChange((_event, session) => showForSession(session));
+  sb.auth.getSession().then(({ data }) => showForSession(data.session));
 
   document.getElementById("loginBtn").addEventListener("click", async () => {
     loginError.textContent = "";
-    const { error } = await supabase.auth.signInWithPassword({
+    const { error } = await sb.auth.signInWithPassword({
       email: loginEmail.value.trim(),
       password: loginPassword.value,
     });
@@ -480,7 +480,7 @@
     el.addEventListener("keydown", e=>{ if(e.key === "Enter") document.getElementById("loginBtn").click(); });
   });
 
-  document.getElementById("logoutBtn").addEventListener("click", () => supabase.auth.signOut());
+  document.getElementById("logoutBtn").addEventListener("click", () => sb.auth.signOut());
 
   /* ---------- Toast con deshacer ---------- */
   const toastContainer = document.getElementById("toastContainer");
@@ -532,7 +532,7 @@
   let categories = [];
 
   async function loadProducts(){
-    const { data, error } = await supabase
+    const { data, error } = await sb
       .from("products")
       .select("*")
       .order("sort_order", { ascending:true });
@@ -601,7 +601,7 @@
       `"${product.name}" eliminado`,
       async () => { await loadProducts(); renderCategories(); },
       async () => {
-        const { error } = await supabase.from("products").delete().eq("id", id);
+        const { error } = await sb.from("products").delete().eq("id", id);
         if(error){ alert("No se pudo eliminar: " + error.message); await loadProducts(); renderCategories(); }
       }
     );
@@ -614,7 +614,7 @@
   const categoriesTable = document.getElementById("categoriesTable");
 
   async function loadCategoriesAdmin(){
-    const { data, error } = await supabase
+    const { data, error } = await sb
       .from("categories")
       .select("*")
       .order("sort_order", { ascending: true });
@@ -660,7 +660,7 @@
       return;
     }
     if(!confirm(`¿Eliminar la categoría "${cat.name}"?`)) return;
-    await supabase.from("categories").delete().eq("id", id);
+    await sb.from("categories").delete().eq("id", id);
     await loadCategoriesAdmin();
   }
 
@@ -704,7 +704,7 @@
     }
     categoryFormMsg.textContent = "Guardando…";
     try{
-      const { error } = await supabase.from("categories").insert({ name, slug, sort_order: categories.length });
+      const { error } = await sb.from("categories").insert({ name, slug, sort_order: categories.length });
       if(error) throw error;
       categoryFormMsg.textContent = "Guardado.";
       categoryFormMsg.className = "ok";
@@ -795,9 +795,9 @@
 
   async function uploadImage(file){
     const path = `${Date.now()}-${file.name.replace(/[^a-zA-Z0-9.\-_]/g, "_")}`;
-    const { error } = await supabase.storage.from("product-images").upload(path, file);
+    const { error } = await sb.storage.from("product-images").upload(path, file);
     if(error) throw error;
-    return supabase.storage.from("product-images").getPublicUrl(path).data.publicUrl;
+    return sb.storage.from("product-images").getPublicUrl(path).data.publicUrl;
   }
 
   document.getElementById("formSaveBtn").addEventListener("click", async () => {
@@ -835,8 +835,8 @@
       };
 
       const { error } = editingProduct
-        ? await supabase.from("products").update(payload).eq("id", editingProduct.id)
-        : await supabase.from("products").insert(payload);
+        ? await sb.from("products").update(payload).eq("id", editingProduct.id)
+        : await sb.from("products").insert(payload);
 
       if(error) throw error;
 
@@ -859,7 +859,7 @@
   let coupons = [];
 
   async function loadCouponsAdmin(){
-    const { data, error } = await supabase
+    const { data, error } = await sb
       .from("coupons")
       .select("*")
       .order("created_at", { ascending:false });
@@ -914,7 +914,7 @@
 
   async function deleteCoupon(id){
     if(!confirm("¿Eliminar este cupón? Esta acción no se puede deshacer.")) return;
-    const { error } = await supabase.from("coupons").delete().eq("id", id);
+    const { error } = await sb.from("coupons").delete().eq("id", id);
     if(error){ alert("No se pudo eliminar: " + error.message); return; }
     await loadCouponsAdmin();
   }
@@ -987,8 +987,8 @@
       };
 
       const { error } = editingCoupon
-        ? await supabase.from("coupons").update(payload).eq("id", editingCoupon.id)
-        : await supabase.from("coupons").insert(payload);
+        ? await sb.from("coupons").update(payload).eq("id", editingCoupon.id)
+        : await sb.from("coupons").insert(payload);
 
       if(error) throw error;
 
@@ -1012,7 +1012,7 @@
   let reviewFilter = "pending";
 
   async function loadReviewsAdmin(){
-    const { data, error } = await supabase
+    const { data, error } = await sb
       .from("reviews")
       .select("*")
       .order("created_at", { ascending: false });
@@ -1068,13 +1068,13 @@
   }
 
   async function setReviewApproval(id, approved){
-    await supabase.from("reviews").update({ approved }).eq("id", id);
+    await sb.from("reviews").update({ approved }).eq("id", id);
     await loadReviewsAdmin();
   }
 
   async function deleteReview(id){
     if(!confirm("¿Eliminar esta reseña?")) return;
-    await supabase.from("reviews").delete().eq("id", id);
+    await sb.from("reviews").delete().eq("id", id);
     await loadReviewsAdmin();
   }
 
@@ -1097,7 +1097,7 @@
   let editingTestimonial = null;
 
   async function loadTestimonialsAdmin(){
-    const { data, error } = await supabase
+    const { data, error } = await sb
       .from("testimonials")
       .select("*")
       .order("sort_order", { ascending: true });
@@ -1137,7 +1137,7 @@
 
   async function deleteTestimonial(id){
     if(!confirm("¿Eliminar esta referencia?")) return;
-    await supabase.from("testimonials").delete().eq("id", id);
+    await sb.from("testimonials").delete().eq("id", id);
     await loadTestimonialsAdmin();
   }
 
@@ -1189,8 +1189,8 @@
       };
 
       const { error } = editingTestimonial
-        ? await supabase.from("testimonials").update(payload).eq("id", editingTestimonial.id)
-        : await supabase.from("testimonials").insert({ ...payload, sort_order: testimonials.length });
+        ? await sb.from("testimonials").update(payload).eq("id", editingTestimonial.id)
+        : await sb.from("testimonials").insert({ ...payload, sort_order: testimonials.length });
 
       if(error) throw error;
 
