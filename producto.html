@@ -156,7 +156,12 @@
   .product-media{
     aspect-ratio:1/1;border-radius:20px;overflow:hidden;background:#1a1a1a;position:relative;
   }
-  .product-media img{width:100%;height:100%;object-fit:cover;cursor:zoom-in;}
+  .product-media img, .product-media .card-media-noimg{width:100%;height:100%;object-fit:cover;cursor:zoom-in;touch-action:pan-y;-webkit-user-drag:none;user-select:none;}
+  .card-media-noimg{
+    display:flex;flex-direction:column;gap:8px;align-items:center;justify-content:center;color:var(--muted);
+  }
+  .card-media-noimg .material-symbols-outlined{font-size:34px;}
+  .card-media-noimg span.label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;}
   .product-thumbs{display:flex;gap:8px;overflow-x:auto;-webkit-overflow-scrolling:touch;}
   .product-thumbs img{
     width:64px;height:64px;border-radius:10px;object-fit:cover;cursor:pointer;flex-shrink:0;
@@ -240,6 +245,7 @@
   .card:hover{transform:translateY(-6px);border-color:#3a3a3a;}
   .card-media{aspect-ratio:1/1;position:relative;overflow:hidden;background:#1a1a1a;}
   .card-media img{width:100%;height:100%;object-fit:cover;transition:transform .4s;}
+  .card-media .card-media-noimg{width:100%;height:100%;}
   .card:hover .card-media img{transform:scale(1.06);}
   .card.sold-out{opacity:.6;}
   .card-media .badge{
@@ -346,7 +352,7 @@
     display:none;align-items:center;justify-content:center;padding:30px;
   }
   .lightbox.open{display:flex;}
-  .lightbox img{max-width:100%;max-height:90vh;border-radius:12px;object-fit:contain;}
+  .lightbox img{max-width:100%;max-height:90vh;border-radius:12px;object-fit:contain;touch-action:pan-y;-webkit-user-drag:none;user-select:none;}
   .lightbox-close{
     position:absolute;top:22px;right:22px;width:44px;height:44px;border-radius:50%;
     background:rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;color:#fff;
@@ -457,12 +463,15 @@
 
   const FALLBACK_PRODUCTS = [
     { id:1, name:"On Cloud Cloudtec Phase", brand:"On", cat:"tenis", price:3290, badge:"Exclusivo", sizes:["25","26","27","28"], desc:"Suela CloudTec en relieve, piel y mesh técnico en negro total. Pieza statement con acabado premium.", img:"assets/products/oncloud-loewe-1.jpg", images:["assets/products/oncloud-loewe-1.jpg","assets/products/oncloud-loewe-2.jpg","assets/products/oncloud-loewe-3.jpg","assets/products/oncloud-loewe-4.jpg"] },
-    { id:2, name:"On Cloud Sport White", brand:"On", cat:"tenis", price:2890, badge:"Nuevo", sizes:["24","25","26","27","28"], desc:"Malla técnica blanca con detalles negros, amortiguación CloudTec para uso diario.", img:"assets/products/polo-red-oncloud-set.jpg" },
-    { id:3, name:"On Cloud Pulse Grey", brand:"On", cat:"tenis", price:2950, badge:null, sizes:["24","25","26","27","28"], desc:"Colorway gris y blanco, diseño aerodinámico con suela ligera multicapa.", img:"assets/products/navy-set-closeup.jpg" },
-    { id:4, name:"Botines Dior Urban", brand:"Dior", cat:"tenis", price:3490, badge:"Exclusivo", sizes:["25","26","27","28"], desc:"Bota urbana con estampado monogram all-over y suela todo terreno.", img:"assets/products/grey-set-closeup.jpg" },
-    { id:8, name:"Gorra Flame Black", brand:"La Casa Hype", cat:"gorras", price:350, badge:"Exclusivo", sizes:["Única"], desc:"Gorra negra con bordado flame rojo estilo streetwear, ajuste snapback.", img:"assets/products/polo-red-oncloud-set.jpg" },
-    { id:9, name:"Gorra Honda Red", brand:"Honda", cat:"gorras", price:330, badge:null, sizes:["Única"], desc:"Gorra roja con bordado Honda, visera curva, ajuste snapback.", img:"assets/products/grey-set-closeup.jpg" },
-    { id:10, name:"Gorra Sky Blue Star", brand:"La Casa Hype", cat:"gorras", price:330, badge:"Nuevo", sizes:["Única"], desc:"Gorra celeste con bordado de estrella y visera dos tonos.", img:"assets/products/navy-set-closeup.jpg" },
+    { id:2, name:"On Cloud Sport White", brand:"On", cat:"tenis", price:2890, badge:"Nuevo", sizes:["24","25","26","27","28"], desc:"Malla técnica blanca con detalles negros, amortiguación CloudTec para uso diario.", img:null },
+    { id:3, name:"On Cloud Pulse Grey", brand:"On", cat:"tenis", price:2950, badge:null, sizes:["24","25","26","27","28"], desc:"Colorway gris y blanco, diseño aerodinámico con suela ligera multicapa.", img:null },
+    { id:4, name:"Botines Dior Urban", brand:"Dior", cat:"tenis", price:3490, badge:"Exclusivo", sizes:["25","26","27","28"], desc:"Bota urbana con estampado monogram all-over y suela todo terreno.", img:null },
+    { id:17, name:"Nike Air Force 1 Classic", brand:"Nike", cat:"tenis", price:2450, badge:null, sizes:["24","25","26","27","28"], desc:"Blanco total, piel lisa y suela clásica. El básico que nunca falla.", img:null },
+    { id:8, name:"Gorra Flame Black", brand:"La Casa Hype", cat:"gorras", price:350, badge:"Exclusivo", sizes:["Única"], desc:"Gorra negra con bordado flame rojo estilo streetwear, ajuste snapback.", img:null },
+    { id:9, name:"Gorra Honda Red", brand:"Honda", cat:"gorras", price:330, badge:null, sizes:["Única"], desc:"Gorra roja con bordado Honda, visera curva, ajuste snapback.", img:null },
+    { id:10, name:"Gorra Sky Blue Star", brand:"La Casa Hype", cat:"gorras", price:330, badge:"Nuevo", sizes:["Única"], desc:"Gorra celeste con bordado de estrella y visera dos tonos.", img:null },
+    { id:18, name:"Gorra Supreme Box Logo", brand:"Supreme", cat:"gorras", price:420, badge:"Top venta", sizes:["Única"], desc:"Gorra negra con box logo bordado, visera curva ajustable.", img:null },
+    { id:19, name:"Gorra Nike Dri-FIT Negra", brand:"Nike", cat:"gorras", price:340, badge:null, sizes:["Única"], desc:"Gorra deportiva negra, tela Dri-FIT transpirable, ajuste con velcro.", img:null },
     { id:11, name:"Short Jordan Diamond Red", brand:"Jordan", cat:"shorts", price:450, badge:"Top venta", sizes:["CH","M","G","XG"], desc:"Estampado flame rojo y negro con detalle diamante Jumpman en las bolsas.", img:"assets/products/short-jordan-diamond-red.jpg" },
     { id:12, name:"Short Jordan Flight Blue", brand:"Jordan", cat:"shorts", price:430, badge:"Nuevo", sizes:["CH","M","G","XG"], desc:"Azul rey con vivos blancos, malla ligera transpirable para entrenar o uso diario.", img:"assets/products/short-jordan-flight-blue.jpg" },
     { id:13, name:"Short Jordan Tie-Dye Black", brand:"Jordan", cat:"shorts", price:460, badge:null, sizes:["CH","M","G","XG"], desc:"Efecto tie-dye blanco y negro con diamante Jumpman en las bolsas laterales.", img:"assets/products/short-jordan-tiedye-black.jpg" },
@@ -513,8 +522,48 @@
   /* ---------- Lightbox ---------- */
   const lightbox = document.getElementById("lightbox");
   const lightboxImg = document.getElementById("lightboxImg");
-  function openLightbox(src, alt){
-    lightboxImg.src = src;
+  let lightboxGallery = [];
+  let lightboxIndex = 0;
+  let currentGalleryImgs = [];
+  let currentGalleryIndex = 0;
+
+  function wireSwipe(el, onSwipeLeft, onSwipeRight, onTap){
+    let startX = null, startY = null, moved = false;
+    el.addEventListener("pointerdown", e=>{ startX = e.clientX; startY = e.clientY; moved = false; });
+    el.addEventListener("pointermove", e=>{
+      if(startX === null) return;
+      if(Math.abs(e.clientX - startX) > 10 || Math.abs(e.clientY - startY) > 10) moved = true;
+    });
+    el.addEventListener("pointerup", e=>{
+      if(startX === null) return;
+      const dx = e.clientX - startX;
+      startX = null;
+      if(Math.abs(dx) > 40){
+        if(dx < 0) onSwipeLeft(); else onSwipeRight();
+      }else if(!moved && onTap){
+        onTap();
+      }
+    });
+  }
+
+  function setGalleryImage(i){
+    if(!currentGalleryImgs.length) return;
+    currentGalleryIndex = ((i % currentGalleryImgs.length) + currentGalleryImgs.length) % currentGalleryImgs.length;
+    const img = document.getElementById("productMedia").querySelector("img");
+    if(img) img.src = currentGalleryImgs[currentGalleryIndex];
+    document.querySelectorAll("#productThumbs img").forEach(t=> t.classList.toggle("active", Number(t.dataset.i) === currentGalleryIndex));
+  }
+
+  function showLightboxImage(i){
+    if(!lightboxGallery.length) return;
+    lightboxIndex = ((i % lightboxGallery.length) + lightboxGallery.length) % lightboxGallery.length;
+    lightboxImg.src = lightboxGallery[lightboxIndex];
+  }
+  function openLightbox(images, startIndex, alt){
+    lightboxGallery = (images && images.length) ? images : [];
+    if(!lightboxGallery.length) return;
+    lightboxIndex = startIndex || 0;
+    lightboxImg.src = lightboxGallery[lightboxIndex];
     lightboxImg.alt = alt || "";
     lightbox.classList.add("open");
   }
@@ -522,6 +571,7 @@
   document.getElementById("lightboxClose").addEventListener("click", closeLightbox);
   lightbox.addEventListener("click", e=>{ if(e.target === lightbox) closeLightbox(); });
   document.addEventListener("keydown", e=>{ if(e.key === "Escape") closeLightbox(); });
+  wireSwipe(lightboxImg, ()=> showLightboxImage(lightboxIndex + 1), ()=> showLightboxImage(lightboxIndex - 1));
 
   /* ---------- Carga y render del producto ---------- */
   const root = document.getElementById("productRoot");
@@ -549,9 +599,11 @@
     document.querySelector('meta[name="description"]').setAttribute("content", product.desc);
     document.getElementById("ogTitle").setAttribute("content", `${product.name} | La Casa Hype`);
     document.getElementById("ogDesc").setAttribute("content", product.desc);
-    document.getElementById("ogImage").setAttribute("content", product.img);
+    if(product.img) document.getElementById("ogImage").setAttribute("content", product.img);
 
-    const galleryImgs = (product.images && product.images.length) ? product.images : [product.img];
+    currentGalleryImgs = (product.images && product.images.length) ? product.images : (product.img ? [product.img] : []);
+    currentGalleryIndex = 0;
+    const galleryImgs = currentGalleryImgs;
 
     root.innerHTML = `
       <a class="back-link" href="index.html#catalogo">
@@ -560,7 +612,9 @@
       <div class="product-grid">
         <div class="media-col">
           <div class="product-media" id="productMedia">
-            <img src="${galleryImgs[0]}" alt="${product.name}">
+            ${galleryImgs.length
+              ? `<img src="${galleryImgs[0]}" alt="${product.name}">`
+              : `<div class="card-media-noimg"><span class="material-symbols-outlined">image</span><span class="label">Próximamente</span></div>`}
           </div>
           ${galleryImgs.length > 1 ? `
             <div class="product-thumbs" id="productThumbs">
@@ -644,9 +698,11 @@
       ` : ""}
     `;
 
-    document.getElementById("productMedia").querySelector("img").addEventListener("click", e=>{
-      openLightbox(e.target.src, e.target.alt);
-    });
+    wireSwipe(document.getElementById("productMedia"),
+      ()=> setGalleryImage(currentGalleryIndex + 1),
+      ()=> setGalleryImage(currentGalleryIndex - 1),
+      ()=>{ if(currentGalleryImgs.length) openLightbox(currentGalleryImgs, currentGalleryIndex, product.name); }
+    );
 
     const shareBtn = document.getElementById("shareBtn");
     const shareUrl = `${location.origin}${location.pathname}?slug=${encodeURIComponent(product.slug)}`;
@@ -679,11 +735,7 @@
     const productThumbs = document.getElementById("productThumbs");
     if(productThumbs){
       productThumbs.querySelectorAll("img").forEach(thumb=>{
-        thumb.addEventListener("click", ()=>{
-          productThumbs.querySelectorAll("img").forEach(t=>t.classList.remove("active"));
-          thumb.classList.add("active");
-          document.getElementById("productMedia").querySelector("img").src = thumb.src;
-        });
+        thumb.addEventListener("click", ()=> setGalleryImage(Number(thumb.dataset.i)));
       });
     }
 
@@ -827,7 +879,9 @@
         <a class="card${rInfo.soldOut ? ' sold-out' : ''}" href="producto.html?slug=${encodeURIComponent(p.slug)}">
           <div class="card-media">
             ${badgeHtml}
-            <img src="${p.img}" alt="${p.name}" loading="lazy">
+            ${p.img
+              ? `<img src="${p.img}" alt="${p.name}" loading="lazy">`
+              : `<div class="card-media-noimg"><span class="material-symbols-outlined">image</span><span class="label">Próximamente</span></div>`}
           </div>
           <div class="card-body">
             <div class="brand">${p.brand}</div>

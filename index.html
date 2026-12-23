@@ -263,6 +263,12 @@
   }
   .card-media img{width:100%;height:100%;object-fit:cover;transition:transform .4s;cursor:zoom-in;}
   .card:hover .card-media img{transform:scale(1.06);}
+  .card-media-noimg{
+    width:100%;height:100%;display:flex;flex-direction:column;gap:8px;
+    align-items:center;justify-content:center;color:var(--muted);
+  }
+  .card-media-noimg .material-symbols-outlined{font-size:34px;}
+  .card-media-noimg span.label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;}
   .card.sold-out{opacity:.6;}
   .card-media .badge{
     position:absolute;top:12px;left:12px;background:var(--accent);color:var(--accent-ink);
@@ -445,7 +451,7 @@
     aspect-ratio:16/11;border-radius:16px;margin-top:10px;margin-bottom:22px;
     overflow:hidden;background:#1a1a1a;position:relative;
   }
-  .modal-media img{width:100%;height:100%;object-fit:cover;cursor:zoom-in;}
+  .modal-media img, .modal-media .card-media-noimg{width:100%;height:100%;object-fit:cover;cursor:zoom-in;touch-action:pan-y;-webkit-user-drag:none;user-select:none;}
   .modal-media::after{
     content:'Ver en grande';position:absolute;bottom:10px;right:10px;
     display:flex;align-items:center;gap:4px;
@@ -546,7 +552,7 @@
     display:none;align-items:center;justify-content:center;padding:30px;
   }
   .lightbox.open{display:flex;}
-  .lightbox img{max-width:100%;max-height:90vh;border-radius:12px;object-fit:contain;}
+  .lightbox img{max-width:100%;max-height:90vh;border-radius:12px;object-fit:contain;touch-action:pan-y;-webkit-user-drag:none;user-select:none;}
   .lightbox-close{
     position:absolute;top:22px;right:22px;width:44px;height:44px;border-radius:50%;
     background:rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;
@@ -940,12 +946,15 @@
 
   const FALLBACK_PRODUCTS = [
     { id:1, name:"On Cloud Cloudtec Phase", brand:"On", cat:"tenis", price:3290, badge:"Exclusivo", sizes:["25","26","27","28"], desc:"Suela CloudTec en relieve, piel y mesh técnico en negro total. Pieza statement con acabado premium.", img:"assets/products/oncloud-loewe-1.jpg", images:["assets/products/oncloud-loewe-1.jpg","assets/products/oncloud-loewe-2.jpg","assets/products/oncloud-loewe-3.jpg","assets/products/oncloud-loewe-4.jpg"] },
-    { id:2, name:"On Cloud Sport White", brand:"On", cat:"tenis", price:2890, badge:"Nuevo", sizes:["24","25","26","27","28"], desc:"Malla técnica blanca con detalles negros, amortiguación CloudTec para uso diario.", img:"assets/products/polo-red-oncloud-set.jpg" },
-    { id:3, name:"On Cloud Pulse Grey", brand:"On", cat:"tenis", price:2950, badge:null, sizes:["24","25","26","27","28"], desc:"Colorway gris y blanco, diseño aerodinámico con suela ligera multicapa.", img:"assets/products/navy-set-closeup.jpg" },
-    { id:4, name:"Botines Dior Urban", brand:"Dior", cat:"tenis", price:3490, badge:"Exclusivo", sizes:["25","26","27","28"], desc:"Bota urbana con estampado monogram all-over y suela todo terreno.", img:"assets/products/grey-set-closeup.jpg" },
-    { id:8, name:"Gorra Flame Black", brand:"La Casa Hype", cat:"gorras", price:350, badge:"Exclusivo", sizes:["Única"], desc:"Gorra negra con bordado flame rojo estilo streetwear, ajuste snapback.", img:"assets/products/polo-red-oncloud-set.jpg" },
-    { id:9, name:"Gorra Honda Red", brand:"Honda", cat:"gorras", price:330, badge:null, sizes:["Única"], desc:"Gorra roja con bordado Honda, visera curva, ajuste snapback.", img:"assets/products/grey-set-closeup.jpg" },
-    { id:10, name:"Gorra Sky Blue Star", brand:"La Casa Hype", cat:"gorras", price:330, badge:"Nuevo", sizes:["Única"], desc:"Gorra celeste con bordado de estrella y visera dos tonos.", img:"assets/products/navy-set-closeup.jpg" },
+    { id:2, name:"On Cloud Sport White", brand:"On", cat:"tenis", price:2890, badge:"Nuevo", sizes:["24","25","26","27","28"], desc:"Malla técnica blanca con detalles negros, amortiguación CloudTec para uso diario.", img:null },
+    { id:3, name:"On Cloud Pulse Grey", brand:"On", cat:"tenis", price:2950, badge:null, sizes:["24","25","26","27","28"], desc:"Colorway gris y blanco, diseño aerodinámico con suela ligera multicapa.", img:null },
+    { id:4, name:"Botines Dior Urban", brand:"Dior", cat:"tenis", price:3490, badge:"Exclusivo", sizes:["25","26","27","28"], desc:"Bota urbana con estampado monogram all-over y suela todo terreno.", img:null },
+    { id:17, name:"Nike Air Force 1 Classic", brand:"Nike", cat:"tenis", price:2450, badge:null, sizes:["24","25","26","27","28"], desc:"Blanco total, piel lisa y suela clásica. El básico que nunca falla.", img:null },
+    { id:8, name:"Gorra Flame Black", brand:"La Casa Hype", cat:"gorras", price:350, badge:"Exclusivo", sizes:["Única"], desc:"Gorra negra con bordado flame rojo estilo streetwear, ajuste snapback.", img:null },
+    { id:9, name:"Gorra Honda Red", brand:"Honda", cat:"gorras", price:330, badge:null, sizes:["Única"], desc:"Gorra roja con bordado Honda, visera curva, ajuste snapback.", img:null },
+    { id:10, name:"Gorra Sky Blue Star", brand:"La Casa Hype", cat:"gorras", price:330, badge:"Nuevo", sizes:["Única"], desc:"Gorra celeste con bordado de estrella y visera dos tonos.", img:null },
+    { id:18, name:"Gorra Supreme Box Logo", brand:"Supreme", cat:"gorras", price:420, badge:"Top venta", sizes:["Única"], desc:"Gorra negra con box logo bordado, visera curva ajustable.", img:null },
+    { id:19, name:"Gorra Nike Dri-FIT Negra", brand:"Nike", cat:"gorras", price:340, badge:null, sizes:["Única"], desc:"Gorra deportiva negra, tela Dri-FIT transpirable, ajuste con velcro.", img:null },
     { id:11, name:"Short Jordan Diamond Red", brand:"Jordan", cat:"shorts", price:450, badge:"Top venta", sizes:["CH","M","G","XG"], desc:"Estampado flame rojo y negro con detalle diamante Jumpman en las bolsas.", img:"assets/products/short-jordan-diamond-red.jpg" },
     { id:12, name:"Short Jordan Flight Blue", brand:"Jordan", cat:"shorts", price:430, badge:"Nuevo", sizes:["CH","M","G","XG"], desc:"Azul rey con vivos blancos, malla ligera transpirable para entrenar o uso diario.", img:"assets/products/short-jordan-flight-blue.jpg" },
     { id:13, name:"Short Jordan Tie-Dye Black", brand:"Jordan", cat:"shorts", price:460, badge:null, sizes:["CH","M","G","XG"], desc:"Efecto tie-dye blanco y negro con diamante Jumpman en las bolsas laterales.", img:"assets/products/short-jordan-tiedye-black.jpg" },
@@ -1042,7 +1051,9 @@
         <div class="card-media">
           ${badgeHtml}
           <span class="cat">${categoryName(p.cat)}</span>
-          <img src="${p.img}" alt="${p.name}" loading="lazy">
+          ${p.img
+            ? `<img src="${p.img}" alt="${p.name}" loading="lazy">`
+            : `<div class="card-media-noimg"><span class="material-symbols-outlined">image</span><span class="label">Próximamente</span></div>`}
         </div>
         <div class="card-body">
           <div class="brand">${p.brand}</div>
@@ -1058,11 +1069,15 @@
 
     grid.querySelectorAll(".card").forEach(card=>{
       const id = card.dataset.id;
+      const product = items.find(p=>String(p.id)===String(id));
       const img = card.querySelector(".card-media img");
-      img.addEventListener("click", e=>{
-        e.stopPropagation();
-        openLightbox(img.src, img.alt);
-      });
+      if(img){
+        img.addEventListener("click", e=>{
+          e.stopPropagation();
+          const imgs = (product.images && product.images.length) ? product.images : [product.img];
+          openLightbox(imgs, 0, product.name);
+        });
+      }
       card.addEventListener("click", ()=> openModal(id));
     });
     revealObserve(grid.querySelectorAll(".card.reveal"));
@@ -1137,6 +1152,16 @@
   let currentSize = null;
   let currentQty = 1;
   let currentCoupon = null;
+  let currentGalleryImgs = [];
+  let currentGalleryIndex = 0;
+
+  function setModalImage(i){
+    if(!currentGalleryImgs.length) return;
+    currentGalleryIndex = ((i % currentGalleryImgs.length) + currentGalleryImgs.length) % currentGalleryImgs.length;
+    const img = modalMedia.querySelector("img");
+    if(img) img.src = currentGalleryImgs[currentGalleryIndex];
+    modalThumbs.querySelectorAll("img").forEach(t=> t.classList.toggle("active", Number(t.dataset.i) === currentGalleryIndex));
+  }
 
   let scrollLockY = 0;
   function lockScroll(){
@@ -1163,19 +1188,18 @@
     couponMsg.className = "";
     couponWrap.style.display = COUPONS.length ? "block" : "none";
 
-    const galleryImgs = (currentProduct.images && currentProduct.images.length) ? currentProduct.images : [currentProduct.img];
-    modalMedia.innerHTML = `<img src="${galleryImgs[0]}" alt="${currentProduct.name}">`;
-    if(galleryImgs.length > 1){
-      modalThumbs.innerHTML = galleryImgs.map((src,i)=>
+    currentGalleryImgs = (currentProduct.images && currentProduct.images.length) ? currentProduct.images : (currentProduct.img ? [currentProduct.img] : []);
+    currentGalleryIndex = 0;
+    modalMedia.innerHTML = currentGalleryImgs.length
+      ? `<img src="${currentGalleryImgs[0]}" alt="${currentProduct.name}">`
+      : `<div class="card-media-noimg"><span class="material-symbols-outlined">image</span><span class="label">Próximamente</span></div>`;
+    if(currentGalleryImgs.length > 1){
+      modalThumbs.innerHTML = currentGalleryImgs.map((src,i)=>
         `<img src="${src}" alt="${currentProduct.name}" class="${i===0 ? 'active':''}" data-i="${i}">`
       ).join("");
       modalThumbs.style.display = "flex";
       modalThumbs.querySelectorAll("img").forEach(thumb=>{
-        thumb.addEventListener("click", ()=>{
-          modalThumbs.querySelectorAll("img").forEach(t=>t.classList.remove("active"));
-          thumb.classList.add("active");
-          modalMedia.querySelector("img").src = thumb.src;
-        });
+        thumb.addEventListener("click", ()=> setModalImage(Number(thumb.dataset.i)));
       });
     }else{
       modalThumbs.innerHTML = "";
@@ -1327,9 +1351,20 @@
   /* ---------- Lightbox ---------- */
   const lightbox = document.getElementById("lightbox");
   const lightboxImg = document.getElementById("lightboxImg");
+  let lightboxGallery = [];
+  let lightboxIndex = 0;
 
-  function openLightbox(src, alt){
-    lightboxImg.src = src;
+  function showLightboxImage(i){
+    if(!lightboxGallery.length) return;
+    lightboxIndex = ((i % lightboxGallery.length) + lightboxGallery.length) % lightboxGallery.length;
+    lightboxImg.src = lightboxGallery[lightboxIndex];
+  }
+
+  function openLightbox(images, startIndex, alt){
+    lightboxGallery = (images && images.length) ? images : [];
+    if(!lightboxGallery.length) return;
+    lightboxIndex = startIndex || 0;
+    lightboxImg.src = lightboxGallery[lightboxIndex];
     lightboxImg.alt = alt || "";
     lightbox.classList.add("open");
   }
@@ -1340,10 +1375,35 @@
   document.getElementById("lightboxClose").addEventListener("click", closeLightbox);
   lightbox.addEventListener("click", e=>{ if(e.target === lightbox) closeLightbox(); });
 
-  modalMedia.addEventListener("click", ()=>{
-    const img = modalMedia.querySelector("img");
-    if(img) openLightbox(img.src, img.alt);
-  });
+  function wireSwipe(el, onSwipeLeft, onSwipeRight, onTap){
+    let startX = null, startY = null, moved = false;
+    el.addEventListener("pointerdown", e=>{ startX = e.clientX; startY = e.clientY; moved = false; });
+    el.addEventListener("pointermove", e=>{
+      if(startX === null) return;
+      if(Math.abs(e.clientX - startX) > 10 || Math.abs(e.clientY - startY) > 10) moved = true;
+    });
+    el.addEventListener("pointerup", e=>{
+      if(startX === null) return;
+      const dx = e.clientX - startX;
+      startX = null;
+      if(Math.abs(dx) > 40){
+        if(dx < 0) onSwipeLeft(); else onSwipeRight();
+      }else if(!moved && onTap){
+        onTap();
+      }
+    });
+  }
+
+  wireSwipe(lightboxImg,
+    ()=> showLightboxImage(lightboxIndex + 1),
+    ()=> showLightboxImage(lightboxIndex - 1)
+  );
+
+  wireSwipe(modalMedia,
+    ()=> setModalImage(currentGalleryIndex + 1),
+    ()=> setModalImage(currentGalleryIndex - 1),
+    ()=>{ if(currentGalleryImgs.length) openLightbox(currentGalleryImgs, currentGalleryIndex, currentProduct ? currentProduct.name : ""); }
+  );
 
   revealObserve(document.querySelectorAll(".reveal:not(.card)"));
 
