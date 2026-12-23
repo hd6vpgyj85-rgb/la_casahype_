@@ -95,6 +95,77 @@
   .icon-btn:hover{border-color:var(--accent);color:var(--accent);}
   .empty-state{color:var(--muted);font-size:14px;padding:40px 0;text-align:center;}
 
+  .topbar-actions{display:flex;align-items:center;gap:10px;}
+
+  .admin-nav{
+    display:flex;gap:6px;padding:10px 28px;border-bottom:1px solid var(--border);
+    background:var(--bg);overflow-x:auto;
+  }
+  .nav-tab{
+    display:flex;align-items:center;gap:8px;padding:10px 18px;border-radius:999px;
+    font-size:13.5px;font-weight:700;color:var(--muted);white-space:nowrap;
+    transition:color .15s,background .15s;
+  }
+  .nav-tab .material-symbols-outlined{font-size:19px;}
+  .nav-tab:hover{color:var(--text);}
+  .nav-tab.active{background:var(--accent);color:var(--accent-ink);}
+
+  .view[hidden]{display:none;}
+
+  .stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:16px;}
+  .stat-card{
+    background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
+    padding:22px;text-align:left;transition:border-color .15s,transform .15s;width:100%;
+  }
+  .stat-card:hover{border-color:var(--accent);transform:translateY(-2px);}
+  .stat-card .material-symbols-outlined{font-size:26px;color:var(--accent);margin-bottom:14px;display:block;}
+  .stat-card .stat-num{font-family:'Anton','Helvetica Neue',Arial,sans-serif;font-size:32px;line-height:1;}
+  .stat-card .stat-label{color:var(--muted);font-size:13px;margin-top:8px;}
+
+  .search-bar{
+    display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--border);
+    border-radius:999px;padding:12px 18px;margin-bottom:16px;color:var(--muted);
+  }
+  .search-bar input{flex:1;background:none;border:none;color:var(--text);font-size:14px;outline:none;}
+  .search-bar input::placeholder{color:var(--muted);}
+
+  .filter-chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:24px;}
+
+  .products-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:18px;}
+  .pcard{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;}
+  .pcard-media{position:relative;aspect-ratio:1;background:var(--bg-soft);}
+  .pcard-media img{width:100%;height:100%;object-fit:cover;display:block;}
+  .pcard-noimg{width:100%;height:100%;display:flex;align-items:center;justify-content:center;color:var(--muted);}
+  .pcard-noimg .material-symbols-outlined{font-size:32px;}
+  .pcard-tag{
+    position:absolute;top:10px;left:10px;font-size:10px;font-weight:800;text-transform:uppercase;
+    padding:4px 10px;border-radius:999px;letter-spacing:.3px;
+  }
+  .pcard-tag.ok{background:#1d3a26;color:#4ade80;}
+  .pcard-tag.low{background:#3a2a0f;color:var(--accent);}
+  .pcard-tag.out{background:#3a2222;color:#ff6a6a;}
+  .pcard-body{padding:14px 14px 10px;}
+  .pcard-name{font-weight:700;font-size:14px;line-height:1.3;}
+  .pcard-brand{color:var(--muted);font-size:12px;margin-top:3px;}
+  .pcard-price{color:var(--accent);font-weight:800;font-size:15px;margin-top:8px;}
+  .pcard-actions{display:flex;gap:8px;padding:0 14px 14px;}
+  .pcard-actions .icon-btn{flex:1;height:36px;}
+
+  @media(max-width:720px){
+    .admin-nav{
+      position:fixed;left:0;right:0;bottom:0;z-index:600;
+      background:rgba(18,18,18,.97);border-top:1px solid var(--border);border-bottom:none;
+      padding:8px 4px calc(8px + env(safe-area-inset-bottom));
+      backdrop-filter:blur(10px);justify-content:space-around;overflow-x:visible;
+    }
+    .admin-nav .nav-tab{
+      flex:1;flex-direction:column;gap:2px;border-radius:10px;padding:6px 2px;font-size:10.5px;
+    }
+    .admin-nav .nav-tab.active{background:none;color:var(--accent);}
+    .admin-nav .nav-tab .material-symbols-outlined{font-size:22px;}
+    .wrap{padding-bottom:88px;}
+  }
+
   /* ---------- Overlay / formulario ---------- */
   .overlay{
     position:fixed;inset:0;z-index:900;background:rgba(0,0,0,.7);
@@ -192,103 +263,139 @@
 <div id="adminScreen">
   <div class="topbar">
     <div class="logo">LA CASA <span>HYPE</span> · ADMIN</div>
-    <button class="btn btn-ghost" id="logoutBtn">Salir</button>
+    <div class="topbar-actions">
+      <a class="icon-btn" href="index.html" target="_blank" rel="noopener" title="Ver sitio"><span class="material-symbols-outlined">open_in_new</span></a>
+      <button class="icon-btn" id="logoutBtn" title="Salir"><span class="material-symbols-outlined">logout</span></button>
+    </div>
   </div>
 
+  <nav class="admin-nav" id="adminNav">
+    <button class="nav-tab active" data-view="panel"><span class="material-symbols-outlined">dashboard</span><span>Panel</span></button>
+    <button class="nav-tab" data-view="productos"><span class="material-symbols-outlined">inventory_2</span><span>Productos</span></button>
+    <button class="nav-tab" data-view="categorias"><span class="material-symbols-outlined">category</span><span>Categorías</span></button>
+    <button class="nav-tab" data-view="cupones"><span class="material-symbols-outlined">confirmation_number</span><span>Cupones</span></button>
+    <button class="nav-tab" data-view="resenas"><span class="material-symbols-outlined">star_rate</span><span>Reseñas</span></button>
+    <button class="nav-tab" data-view="referencias"><span class="material-symbols-outlined">forum</span><span>Referencias</span></button>
+  </nav>
+
   <div class="wrap">
-    <div class="panel-head">
-      <div>
-        <h2>Categorías</h2>
-        <p id="categoryCount">Cargando categorías…</p>
+    <section class="view" id="view-panel">
+      <div class="panel-head">
+        <div>
+          <h2>Panel</h2>
+          <p>Resumen general de tu tienda</p>
+        </div>
       </div>
-      <button class="btn btn-primary" id="newCategoryBtn">
-        <span class="material-symbols-outlined">add</span> Nueva categoría
-      </button>
-    </div>
+      <div class="stats-grid" id="statsGrid"></div>
+    </section>
 
-    <table class="ptable" id="categoriesTable">
-      <thead>
-        <tr><th>Nombre</th><th>Slug</th><th>Productos</th><th></th></tr>
-      </thead>
-      <tbody id="categoriesBody"></tbody>
-    </table>
-    <div class="empty-state" id="categoriesEmptyState" style="display:none;">Todavía no hay categorías. Crea la primera con "Nueva categoría".</div>
-
-    <div class="panel-head" style="margin-top:56px;">
-      <div>
-        <h2>Productos</h2>
-        <p id="productCount">Cargando catálogo…</p>
+    <section class="view" id="view-productos" hidden>
+      <div class="panel-head">
+        <div>
+          <h2>Productos</h2>
+          <p id="productCount">Cargando catálogo…</p>
+        </div>
+        <button class="btn btn-primary" id="newProductBtn">
+          <span class="material-symbols-outlined">add</span> Nuevo producto
+        </button>
       </div>
-      <button class="btn btn-primary" id="newProductBtn">
-        <span class="material-symbols-outlined">add</span> Nuevo producto
-      </button>
-    </div>
 
-    <table class="ptable" id="productsTable">
-      <thead>
-        <tr>
-          <th></th><th>Producto</th><th>Categoría</th><th>Precio</th><th>Stock</th><th></th>
-        </tr>
-      </thead>
-      <tbody id="productsBody"></tbody>
-    </table>
-    <div class="empty-state" id="emptyState" style="display:none;">Todavía no hay productos. Crea el primero con "Nuevo producto".</div>
-
-    <div class="panel-head" style="margin-top:56px;">
-      <div>
-        <h2>Cupones</h2>
-        <p id="couponCount">Cargando cupones…</p>
+      <div class="search-bar">
+        <span class="material-symbols-outlined">search</span>
+        <input type="text" id="productSearch" placeholder="Buscar por nombre, marca o categoría…">
       </div>
-      <button class="btn btn-primary" id="newCouponBtn">
-        <span class="material-symbols-outlined">add</span> Nuevo cupón
-      </button>
-    </div>
-
-    <table class="ptable" id="couponsTable">
-      <thead>
-        <tr><th>Código</th><th>Descuento</th><th>Estado</th><th>Vence</th><th></th></tr>
-      </thead>
-      <tbody id="couponsBody"></tbody>
-    </table>
-    <div class="empty-state" id="couponsEmptyState" style="display:none;">Todavía no hay cupones. Crea el primero con "Nuevo cupón".</div>
-
-    <div class="panel-head" style="margin-top:56px;">
-      <div>
-        <h2>Reseñas</h2>
-        <p id="reviewCount">Cargando reseñas…</p>
+      <div class="filter-chips" id="productFilters">
+        <button type="button" class="filter-btn active" data-pfilter="all">Todos</button>
+        <button type="button" class="filter-btn" data-pfilter="oferta">En oferta</button>
+        <button type="button" class="filter-btn" data-pfilter="agotados">Agotados</button>
+        <button type="button" class="filter-btn" data-pfilter="pocas">Pocas unidades</button>
       </div>
-      <div class="review-filters">
-        <button class="filter-btn active" data-filter="pending">Pendientes</button>
-        <button class="filter-btn" data-filter="approved">Aprobadas</button>
-        <button class="filter-btn" data-filter="all">Todas</button>
+
+      <div class="products-grid" id="productsGrid"></div>
+      <div class="empty-state" id="emptyState" style="display:none;">Todavía no hay productos. Crea el primero con "Nuevo producto".</div>
+    </section>
+
+    <section class="view" id="view-categorias" hidden>
+      <div class="panel-head">
+        <div>
+          <h2>Categorías</h2>
+          <p id="categoryCount">Cargando categorías…</p>
+        </div>
+        <button class="btn btn-primary" id="newCategoryBtn">
+          <span class="material-symbols-outlined">add</span> Nueva categoría
+        </button>
       </div>
-    </div>
 
-    <table class="ptable" id="reviewsTable">
-      <thead>
-        <tr><th>Producto</th><th>Cliente</th><th>Estrellas</th><th>Comentario</th><th>Estado</th><th></th></tr>
-      </thead>
-      <tbody id="reviewsBody"></tbody>
-    </table>
-    <div class="empty-state" id="reviewsEmptyState" style="display:none;">No hay reseñas en este filtro.</div>
+      <table class="ptable" id="categoriesTable">
+        <thead>
+          <tr><th>Nombre</th><th>Slug</th><th>Productos</th><th></th></tr>
+        </thead>
+        <tbody id="categoriesBody"></tbody>
+      </table>
+      <div class="empty-state" id="categoriesEmptyState" style="display:none;">Todavía no hay categorías. Crea la primera con "Nueva categoría".</div>
+    </section>
 
-    <div class="panel-head" style="margin-top:56px;">
-      <div>
-        <h2>Referencias</h2>
-        <p id="testimonialCount">Cargando referencias…</p>
+    <section class="view" id="view-cupones" hidden>
+      <div class="panel-head">
+        <div>
+          <h2>Cupones</h2>
+          <p id="couponCount">Cargando cupones…</p>
+        </div>
+        <button class="btn btn-primary" id="newCouponBtn">
+          <span class="material-symbols-outlined">add</span> Nuevo cupón
+        </button>
       </div>
-      <button class="btn btn-primary" id="newTestimonialBtn">
-        <span class="material-symbols-outlined">add</span> Nueva referencia
-      </button>
-    </div>
 
-    <table class="ptable" id="testimonialsTable">
-      <thead>
-        <tr><th>Cliente</th><th>Comentario</th><th>Estado</th><th></th></tr>
-      </thead>
-      <tbody id="testimonialsBody"></tbody>
-    </table>
-    <div class="empty-state" id="testimonialsEmptyState" style="display:none;">Todavía no hay referencias. Crea la primera con "Nueva referencia".</div>
+      <table class="ptable" id="couponsTable">
+        <thead>
+          <tr><th>Código</th><th>Descuento</th><th>Estado</th><th>Vence</th><th></th></tr>
+        </thead>
+        <tbody id="couponsBody"></tbody>
+      </table>
+      <div class="empty-state" id="couponsEmptyState" style="display:none;">Todavía no hay cupones. Crea el primero con "Nuevo cupón".</div>
+    </section>
+
+    <section class="view" id="view-resenas" hidden>
+      <div class="panel-head">
+        <div>
+          <h2>Reseñas</h2>
+          <p id="reviewCount">Cargando reseñas…</p>
+        </div>
+        <div class="review-filters">
+          <button class="filter-btn active" data-filter="pending">Pendientes</button>
+          <button class="filter-btn" data-filter="approved">Aprobadas</button>
+          <button class="filter-btn" data-filter="all">Todas</button>
+        </div>
+      </div>
+
+      <table class="ptable" id="reviewsTable">
+        <thead>
+          <tr><th>Producto</th><th>Cliente</th><th>Estrellas</th><th>Comentario</th><th>Estado</th><th></th></tr>
+        </thead>
+        <tbody id="reviewsBody"></tbody>
+      </table>
+      <div class="empty-state" id="reviewsEmptyState" style="display:none;">No hay reseñas en este filtro.</div>
+    </section>
+
+    <section class="view" id="view-referencias" hidden>
+      <div class="panel-head">
+        <div>
+          <h2>Referencias</h2>
+          <p id="testimonialCount">Cargando referencias…</p>
+        </div>
+        <button class="btn btn-primary" id="newTestimonialBtn">
+          <span class="material-symbols-outlined">add</span> Nueva referencia
+        </button>
+      </div>
+
+      <table class="ptable" id="testimonialsTable">
+        <thead>
+          <tr><th>Cliente</th><th>Comentario</th><th>Estado</th><th></th></tr>
+        </thead>
+        <tbody id="testimonialsBody"></tbody>
+      </table>
+      <div class="empty-state" id="testimonialsEmptyState" style="display:none;">Todavía no hay referencias. Crea la primera con "Nueva referencia".</div>
+    </section>
   </div>
 </div>
 
@@ -459,10 +566,46 @@
       await loadCouponsAdmin();
       await loadReviewsAdmin();
       await loadTestimonialsAdmin();
+      switchView("panel");
     }else{
       loginScreen.style.display = "flex";
       adminScreen.style.display = "none";
     }
+  }
+
+  /* ---------- Navegación entre secciones ---------- */
+  const statsGrid = document.getElementById("statsGrid");
+
+  function switchView(view){
+    document.querySelectorAll(".view").forEach(v => { v.hidden = v.id !== "view-" + view; });
+    document.querySelectorAll(".nav-tab").forEach(t => t.classList.toggle("active", t.dataset.view === view));
+    if(view === "panel") renderStats();
+    window.scrollTo(0, 0);
+  }
+  document.querySelectorAll(".nav-tab").forEach(btn => {
+    btn.addEventListener("click", () => switchView(btn.dataset.view));
+  });
+
+  function renderStats(){
+    const activeCoupons = coupons.filter(c => c.active && !(c.expires_at && new Date(c.expires_at) < new Date())).length;
+    const pendingReviews = reviews.filter(r => !r.approved).length;
+    const stats = [
+      { view:"productos", icon:"inventory_2", num:products.length, label:"Productos" },
+      { view:"categorias", icon:"category", num:categories.length, label:"Categorías" },
+      { view:"cupones", icon:"confirmation_number", num:activeCoupons, label:"Cupones activos" },
+      { view:"resenas", icon:"star_rate", num:pendingReviews, label:"Reseñas pendientes" },
+      { view:"referencias", icon:"forum", num:testimonials.length, label:"Referencias" },
+    ];
+    statsGrid.innerHTML = stats.map(s => `
+      <button type="button" class="stat-card" data-view="${s.view}">
+        <span class="material-symbols-outlined">${s.icon}</span>
+        <div class="stat-num">${s.num}</div>
+        <div class="stat-label">${s.label}</div>
+      </button>
+    `).join("");
+    statsGrid.querySelectorAll("[data-view]").forEach(btn=>{
+      btn.addEventListener("click", () => switchView(btn.dataset.view));
+    });
   }
 
   sb.auth.onAuthStateChange((_event, session) => showForSession(session));
@@ -523,13 +666,15 @@
   }
 
   /* ---------- Listado de productos ---------- */
-  const productsBody = document.getElementById("productsBody");
+  const productsGrid = document.getElementById("productsGrid");
   const productCount = document.getElementById("productCount");
   const emptyState = document.getElementById("emptyState");
-  const productsTable = document.getElementById("productsTable");
+  const productSearchInput = document.getElementById("productSearch");
 
   let products = [];
   let categories = [];
+  let productFilter = "all";
+  let productSearch = "";
 
   async function loadProducts(){
     const { data, error } = await sb
@@ -544,50 +689,86 @@
     renderTable();
   }
 
-  function stockCell(stock){
-    const info = stockInfo(stock);
-    if(!info.tracked) return `<span style="color:var(--muted);">—</span>`;
-    if(info.soldOut) return `<span style="color:#ff6a6a;font-weight:700;">Agotado</span>`;
-    if(info.low) return `<span style="color:var(--accent);font-weight:700;">${info.stock} (bajo)</span>`;
-    return info.stock;
-  }
-
   function categoryName(slug){
     const c = categories.find(c => c.slug === slug);
     return c ? c.name : slug;
   }
 
+  function productTag(stock){
+    const info = stockInfo(stock);
+    if(info.tracked && info.soldOut) return { cls:"out", label:"Agotado" };
+    if(info.tracked && info.low) return { cls:"low", label:"Pocas unidades" };
+    return { cls:"ok", label:"Visible" };
+  }
+
+  function matchesProductFilter(p){
+    const info = stockInfo(p.stock);
+    if(productFilter === "oferta") return !!p.badge;
+    if(productFilter === "agotados") return info.tracked && info.soldOut;
+    if(productFilter === "pocas") return info.tracked && info.low;
+    return true;
+  }
+
   function renderTable(){
     productCount.textContent = `${products.length} producto${products.length===1?"":"s"} en el catálogo`;
     emptyState.style.display = products.length ? "none" : "block";
-    productsTable.style.display = products.length ? "table" : "none";
-    productsBody.innerHTML = products.map(p => `
-      <tr data-id="${p.id}">
-        <td>${p.image_url ? `<img src="${p.image_url}" alt="">` : ""}</td>
-        <td><strong>${p.name}</strong><br><span style="color:var(--muted);font-size:12.5px;">${p.brand}</span></td>
-        <td>${categoryName(p.category)}</td>
-        <td>${money(p.price)}</td>
-        <td>${stockCell(p.stock)}</td>
-        <td>
-          <div class="row-actions">
+    productsGrid.style.display = products.length ? "grid" : "none";
+
+    const term = productSearch.trim().toLowerCase();
+    const filtered = products.filter(p => {
+      if(!matchesProductFilter(p)) return false;
+      if(!term) return true;
+      return p.name.toLowerCase().includes(term) || p.brand.toLowerCase().includes(term) || categoryName(p.category).toLowerCase().includes(term);
+    });
+
+    if(products.length && !filtered.length){
+      productsGrid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">Sin resultados para esta búsqueda o filtro.</div>`;
+    }else{
+      productsGrid.innerHTML = filtered.map(p => {
+        const tag = productTag(p.stock);
+        return `
+        <div class="pcard" data-id="${p.id}">
+          <div class="pcard-media">
+            ${p.image_url ? `<img src="${p.image_url}" alt="">` : `<div class="pcard-noimg"><span class="material-symbols-outlined">image</span></div>`}
+            <span class="pcard-tag ${tag.cls}">${tag.label}</span>
+          </div>
+          <div class="pcard-body">
+            <div class="pcard-name">${p.name}</div>
+            <div class="pcard-brand">${p.brand} · ${categoryName(p.category)}</div>
+            <div class="pcard-price">${money(p.price)}</div>
+          </div>
+          <div class="pcard-actions">
             <a class="icon-btn" href="producto.html?slug=${encodeURIComponent(p.slug)}" target="_blank" rel="noopener" aria-label="Ver en el sitio"><span class="material-symbols-outlined">open_in_new</span></a>
             <button class="icon-btn edit-btn" aria-label="Editar"><span class="material-symbols-outlined">edit</span></button>
             <button class="icon-btn delete-btn" aria-label="Eliminar"><span class="material-symbols-outlined">delete</span></button>
           </div>
-        </td>
-      </tr>
-    `).join("");
+        </div>`;
+      }).join("");
+    }
 
-    productsBody.querySelectorAll(".edit-btn").forEach(btn=>{
+    productsGrid.querySelectorAll(".edit-btn").forEach(btn=>{
       btn.addEventListener("click", () => {
-        const id = btn.closest("tr").dataset.id;
+        const id = btn.closest(".pcard").dataset.id;
         openForm(products.find(p => p.id === id));
       });
     });
-    productsBody.querySelectorAll(".delete-btn").forEach(btn=>{
-      btn.addEventListener("click", () => deleteProduct(btn.closest("tr").dataset.id));
+    productsGrid.querySelectorAll(".delete-btn").forEach(btn=>{
+      btn.addEventListener("click", () => deleteProduct(btn.closest(".pcard").dataset.id));
     });
   }
+
+  productSearchInput.addEventListener("input", () => {
+    productSearch = productSearchInput.value;
+    renderTable();
+  });
+  document.querySelectorAll("#productFilters .filter-btn").forEach(btn=>{
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("#productFilters .filter-btn").forEach(b=>b.classList.remove("active"));
+      btn.classList.add("active");
+      productFilter = btn.dataset.pfilter;
+      renderTable();
+    });
+  });
 
   function deleteProduct(id){
     const product = products.find(p => p.id === id);
@@ -1078,9 +1259,9 @@
     await loadReviewsAdmin();
   }
 
-  document.querySelectorAll(".filter-btn").forEach(btn=>{
+  document.querySelectorAll(".review-filters .filter-btn").forEach(btn=>{
     btn.addEventListener("click", () => {
-      document.querySelectorAll(".filter-btn").forEach(b=>b.classList.remove("active"));
+      document.querySelectorAll(".review-filters .filter-btn").forEach(b=>b.classList.remove("active"));
       btn.classList.add("active");
       reviewFilter = btn.dataset.filter;
       renderReviews();
